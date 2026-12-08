@@ -14,7 +14,7 @@ A declined or reviewed legitimate transaction costs the customer time and can da
 
 ## Explainability
 
-Phase 1 does not explain a model score, because no model has been trained. Diagnostic indicators describe unfamiliar devices, geography, amount relative to earlier debits, recent profile changes, and new counterparties. Those diagnostics use information available at the transaction time. They are not investigator conclusions. Phase 4 must keep model contributions separate from the disposition a person records.
+Phase 4 stores SHAP contributions and observable reason codes on alerts. A model contribution is labeled `model_contribution`. Observable evidence is labeled `observable_evidence`. Neither is a disposition. Diagnostic indicators describe unfamiliar devices, geography, amount relative to earlier debits, recent profile changes, and new counterparties. Those diagnostics use information available at the transaction time. An investigator records a disposition separately, with a rationale.
 
 ## Human oversight
 
@@ -34,7 +34,7 @@ The book is a fixed 90-day window. It cannot show drift. A later monitoring desi
 
 ## Model validation
 
-No model has been fit. When Phase 3 starts, preprocessing must be fit on the training partition only, augmentation must stay out of the untouched test book, and thresholds must be chosen on validation data. Metrics must be measured and written down. They must not be invented. Accuracy on a 0.5 percent fraud rate is not an operational result. Precision, recall, false-positive rate, and alert volume have to be reported with the class counts.
+Phase 3 has been fit. Preprocessing is fit inside each model pipeline on that model's training rows. The 1,750 confirmed augmentation rows are appended to training only. Thresholds are chosen on validation. Measured precision, recall, false-positive rate, alert volume, and class counts are in `docs/model_card.md`. Majority accuracy on the stratified test is 0.995 because 100 of 20,000 rows are confirmed fraud. That accuracy is the class mix. Classifier scores in the metrics file are uncalibrated and are not confirmed-fraud probabilities.
 
 ## Auditability
 

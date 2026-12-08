@@ -1,4 +1,5 @@
-"""Operational risk scoring and alert reason codes.
+"""Operational points, SHAP contributions, and the alert queue.
 
-Not implemented. Phase 4 has not been approved.
+Classifier scores, anomaly scores, and operational points stay separate.
+None of them is an investigator disposition.
 """

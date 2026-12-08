@@ -1,5 +1,5 @@
-"""Case management workflow.
+"""Investigator-driven case lifecycle.
 
-Not implemented. Phase 4 has not been approved. The relational tables exist
-so the schema is stable; this package does not create cases or dispositions.
+Opening a case records alerts, history, and evidence. It does not set a
+disposition, restrict an account, or file a report.
 """

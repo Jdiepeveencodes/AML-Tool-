@@ -7,7 +7,7 @@ alwaysApply: true
 
 Specification sections 17 and 18 control phases and the agent protocol.
 
-Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 2 is approved. Do not start Phase 3 until the developer explicitly approves it.
+Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 4 is approved. Do not start Phase 5 until the developer explicitly approves it.
 
 At the start of an approved phase, inspect the repository, review the specification and these rules, name blockers, present a short plan, and define acceptance criteria.
 
@@ -20,9 +20,9 @@ At the end, report completed functionality, files, commands, actual test results
 - Do not fabricate model metrics, test results, or investigation outcomes.
 
 ```python
-# BAD
-train_random_forest(features)
+# BAD: silent Phase 5 work during an approved Phase 4 task
+render_operations_dashboard()
 
-# GOOD
-raise RuntimeError("Model training is Phase 3 and has not been approved.")
+# GOOD: stop at the phase boundary
+raise RuntimeError("The dashboard is Phase 5 and has not been approved.")
 ```

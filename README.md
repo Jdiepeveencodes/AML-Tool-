@@ -12,12 +12,12 @@ This repository is an educational simulation. It is not production banking softw
 |---|---|---|
 | 1 | Synthetic book, schema, validation, tests | Complete |
 | 2 | Exploratory analysis | Complete |
-| 3 | Features, models, augmentation | Not started |
-| 4 | Alerts, reason codes, cases | Not started |
+| 3 | Features, models, augmentation | Complete |
+| 4 | Alerts, reason codes, cases | Complete |
 | 5 | Streamlit operations dashboard | Not started |
 | 6 | Coursera notebook and publication polish | Not started |
 
-Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Neither phase trains a model or opens cases. No model metrics are claimed.
+Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Phase 3 trains and compares models on point-in-time features. Phase 4 scores the held-out test fold, writes alerts and reason codes, and provides the case workflow. Measured results are in `docs/model_card.md` and `docs/investigation_workflow.md`. The queue does not assign dispositions.
 
 ## Baseline book
 
@@ -31,7 +31,7 @@ Generated with seed `42` and a window ending `2026-03-31T23:59:59`:
 | Confirmed fraud | 500 |
 | Suspected activity | 0 |
 
-The test profile (50 customers, 500 transactions, 24 confirmed fraud, 16 suspected) is what `pytest` builds. Suspected-activity labels are implemented there. The extra 2,000 typology rows belong to Phase 3.
+The test profile (50 customers, 500 transactions, 24 confirmed fraud, 16 suspected) is what `pytest` builds. Suspected-activity labels are implemented there. Training stores 2,000 extra typology rows, of which 1,750 confirmed examples are appended to the training matrix and 250 suspected mule examples are not.
 
 Channels: debit card, ACH, wire, ATM, peer-to-peer, and mobile check deposit. Amounts and balances are integer cents.
 
@@ -56,7 +56,7 @@ On macOS or Linux, activate with `source .venv/bin/activate` instead.
 pytest
 ```
 
-The suite uses the test profile in a temporary directory. It checks configuration, cent-level posting, point-in-time indicators, label separation, reproducibility, foreign keys, and CSV export.
+The suite uses the test profile in a temporary directory. It checks configuration, cent-level posting, point-in-time indicators, label separation, reproducibility, foreign keys, CSV export, feature leakage, the train/validation/test split, and a small training run.
 
 ```powershell
 ruff check src tests
@@ -84,7 +84,27 @@ After a book has been generated:
 python -m sentinel.analysis.explore --profile baseline
 ```
 
-This writes `reports/eda/summary.json` and `reports/eda/eda.html`. Both are gitignored. The measured write-up is `docs/exploratory_analysis.md`. Charts show counts and rates. Suspected activity is reported separately from confirmed fraud. The command does not train a model.
+This writes `reports/eda/summary.json` and `reports/eda/eda.html`. Both are gitignored. The measured write-up is `docs/exploratory_analysis.md`. Charts show counts and rates. Suspected activity is reported separately from confirmed fraud.
+
+## Train models
+
+After the baseline book exists:
+
+```powershell
+python -m sentinel.ml.train --profile baseline
+```
+
+This writes `reports/model/metrics.json` and, by default, joblib pipelines under `reports/model/models/`. Both are gitignored. The command replaces rows in `synthetic_training_records`. It does not regenerate the ledger, write alerts, or write cases. The measured comparison is `docs/model_card.md`.
+
+## Alert queue
+
+After training:
+
+```powershell
+python -m sentinel.risk.queue --profile baseline
+```
+
+This scores the stratified test fold with the supervised model that won on validation. It writes open alerts, three score kinds, and reason codes, plus `reports/model/queue.json`. Alerts are gitignored with the database. The command does not open cases or set dispositions. Case transitions live in `sentinel.investigations.workflow` and are described in `docs/investigation_workflow.md`.
 
 ## Layout
 

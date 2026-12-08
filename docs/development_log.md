@@ -185,14 +185,273 @@ Baseline confirmed fraud is 500 of 100,000 binary rows (0.50%). Wire carries 148
 - Confirmed posted debits are shifted toward larger amounts, and the legitimate tail reaches the confirmed median.
 - The baseline book still has no suspected-activity rows. The test profile measures that exclusion: 16 suspected rows stay out of a 484-row binary population (24 / 484 = 4.96%).
 
+## Phase 3 plan
+
+Train on the existing baseline book. Do not start SHAP, reason codes, alerts, cases, or the dashboard.
+
+1. Build point-in-time features from history known at each timestamp. Leave labels, raw customer ids, contact fields, segment, and raw state out of the matrix.
+2. Split the baseline binary population before augmentation. Keep a stratified 20% test fold untouched, with validation inside the remaining 80%. Add a chronological split as a second evaluation.
+3. Store 2,000 synthetic training records. Append only the 1,750 confirmed rows to the training matrix. Keep the 250 money-mule rows as suspected activity.
+4. Fit a majority baseline, Isolation Forest, logistic regression, and a random forest. Fit scaling and one-hot encoding on each model's training rows. Choose thresholds on validation.
+5. Compare supervised models before and after augmentation on the same test ids. Write measured metrics to the model card after the baseline command runs.
+
+## Phase 3 results
+
+`src/sentinel/features` builds the matrix. `src/sentinel/ml` splits, augments, fits, and writes `reports/model/metrics.json`. The narrative is `docs/model_card.md`.
+
+```text
+ruff check src tests
+All checks passed!
+```
+
+```text
+pytest -q
+27 passed in 5.50s
+```
+
+```text
+python -m sentinel.ml.train --profile baseline --n-estimators 100
+training_completed {"binary_rows": 100000, "confirmed_augmentation": 1750, "mule_excluded": 250, "n_estimators": 100, "profile": "baseline"}
+```
+
+The command finished in about 18 seconds. Dependencies added for this phase: scikit-learn 1.9.1, scipy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0.
+
+Stratified test, 20,000 rows, 100 confirmed, thresholds from validation:
+
+| Model | Test F1 before | Test F1 after | Alerts before | Alerts after |
+|---|---:|---:|---:|---:|
+| Majority | 0.000000 | 0.000000 | 0 | 0 |
+| Isolation Forest | 0.435644 | 0.529101 | 102 | 89 |
+| Logistic regression | 0.947368 | 0.940594 | 109 | 102 |
+| Random forest | 0.953846 | 0.944162 | 95 | 97 |
+
+Majority accuracy on that fold is 0.995000. Random-forest ROC-AUC before augmentation is 0.999988. Full precision, recall, average precision, false-positive rate, confusion counts, precision at K, and fraud value in cents are in `docs/model_card.md`. Chronological evaluation is there as well. On that later window, augmentation raised logistic-regression F1 from 0.860558 to 0.870690 and lowered random-forest F1 from 0.968610 to 0.912134.
+
+A second baseline command with the same seed produced the same metrics document.
+
+## Known limitations added in Phase 3
+
+- The typology rules are easy for a tree model to separate. A ROC-AUC near 1 describes this simulator, not a live portfolio.
+- Adding 1,750 confirmed training rows did not raise stratified test F1 for logistic regression or the random forest.
+- Classifier scores are uncalibrated. No operational risk score, SHAP value, alert, or case was written.
+- The baseline book still has no suspected-activity rows. Mule examples exist only in `synthetic_training_records`.
+
+## Phase 3 review
+
+Independent review against specification sections 6, 8, and 9 and the Cursor rules. The suite before the correction was:
+
+```text
+pytest -q
+25 passed in 4.45s
+```
+
+### Corrected
+
+High. All 1,750 confirmed augmentation rows shared one template: `balance_before_cents` 1,000,000, prior posted-debit count 6, tenure 385 days, hour 15, and weekday 2. Posted debits did not reduce the balance, and those constants were model inputs. The population now goes through `post_ledger`. Labeled balances stay below the 1,000,000-cent opening, and tenure, hour, weekday, and prior-debit count vary. Typology signals are unchanged: mule rows stay suspected, and the confirmed counts stay 350, 400, 200, 250, 150, 200, and 200. The before-augmentation test metrics did not change. The after-augmentation metrics were remeasured and written into `docs/model_card.md`.
+
+### Unresolved
+
+- Medium. Random-forest ROC-AUC on the stratified test is 0.999988 before augmentation. The simulator's typology rules remain easy to separate from ordinary activity. Both classes still share channels. This is a property of the baseline book, not a training-code defect.
+- Medium. Augmentation still does not raise stratified test F1 for logistic regression or the random forest.
+- Low. 1,247 of 100,000 baseline rows share a timestamp with another row. The later `transaction_id` treats the earlier row at that same second as already known.
+- Low. Phase 3 reuses the Phase 1 indicator flags as in-memory features. They are not columns on `transactions`. SHAP and reason codes remain Phase 4.
+- Low. The comparison flag checks row counts and positive counts. It does not store the test id list.
+
+No critical findings remain. No Phase 4 work was started.
+
+### Acceptance
+
+| Criterion | Status |
+|---|---|
+| Point-in-time features from section 8, without labels, raw customer ids, or protected attributes | Met |
+| Original book split before augmentation: 80% development, 20% test, validation inside development | Met |
+| Additional chronological evaluation | Met |
+| 2,000 typology rows; 250 mules stored as suspected activity and excluded from the binary matrix | Met |
+| Augmentation restricted to training, compared on the same evaluation rows | Met |
+| Majority baseline, Isolation Forest, random forest, logistic regression | Met |
+| Preprocessing fit on the training rows of each model | Met |
+| Thresholds selected on validation | Met |
+| Accuracy, precision, recall, F1, ROC-AUC, average precision, false-positive rate, confusion matrix, precision at K, alert volume, and fraud value in cents, from the baseline run | Met |
+| Anomaly scores, uncalibrated classifier scores, and operational risk scores kept distinct | Met. Operational risk scores were not produced. |
+| Overlapping legitimate and fraudulent behavior in the augmentation ledger | Met after the correction. The baseline overlap from Phase 1 is unchanged. |
+| No SHAP, alerts, cases, or dashboard | Met |
+
+### Tests after the correction
+
+```text
+ruff check src tests
+All checks passed!
+```
+
+```text
+pytest -q
+27 passed in 5.50s
+```
+
+```text
+python -m sentinel.ml.train --profile baseline --n-estimators 100
+training_completed {"binary_rows": 100000, "confirmed_augmentation": 1750, "mule_excluded": 250, "n_estimators": 100, "profile": "baseline"}
+```
+
+The same command a second time produced the same metrics document.
+
+Recommendation: GO for Phase 4 when the developer approves it. Do not start Phase 4 in this review.
+
+## Phase 4 plan
+
+Add the investigation workflow without opening the dashboard.
+
+1. Choose the supervised alert model from validation F1 only.
+2. Score the stratified test fold. Store a classifier score, an anomaly score, and integer evidence points as separate kinds.
+3. Attach SHAP contributions and observable reason codes, and keep them distinct from dispositions.
+4. Support the case lifecycle, escalation, and reopening. Require an investigator rationale before a disposition.
+5. Do not file reports, restrict accounts, or treat suspected activity as confirmed fraud.
+
+## Phase 4 results
+
+`sentinel.risk` builds the queue. `sentinel.investigations.workflow` moves a case. The measured write-up is `docs/investigation_workflow.md`.
+
+```text
+ruff check src tests
+All checks passed!
+```
+
+```text
+pytest -q
+32 passed, 1 warning in 7.44s
+```
+
+The warning is Python 3.12's deprecation of the default sqlite3 datetime adapter, raised through SQLAlchemy while binding a timestamp. The queue assertions passed.
+
+```text
+python -m sentinel.risk.queue --profile baseline
+alerts_generated {"alert_count": 109, "model_name": "logistic_regression", "model_stage": "before_augmentation", "profile": "baseline", "test_rows": 20000}
+```
+
+The validation rule selected logistic regression before augmentation, threshold 0.9308466056539767. The 109 alerts match that model's stratified test alert volume. Cases, notes, and evidence remained empty. Classifier scores on the alerts run from 0.950301 to 1.0. Operational points run from 0 to 80 and are all integers. Account restriction and SAR filing are not implemented.
+
+## Known limitations added in Phase 4
+
+- The validation F1 of 0.99 reflects the separable simulator, so the alert threshold is high and the queue is small.
+- Unusual frequency and amount-relative-to-balance did not fire as observable evidence on the 109 baseline alerts. SHAP still records model contributions for those feature groups.
+- Suspected-activity rows are outside the stratified test fold, so the automatic queue does not include them.
+- The sqlite3 datetime adapter warning is unresolved.
+
 ## Outstanding
 
-Phase 3 has not been approved. Do not start feature stores, model training, augmentation, alerts, or the dashboard until it is.
+Phase 5 has not been approved. Do not start the Streamlit dashboard until it is.
 
 ## Recommended commit message
 
 ```text
-Describe the synthetic book before any model training.
+Score the held-out fold and keep dispositions for an investigator.
 
-Measure class imbalance, channels, typologies, and data quality from the generated ledger, and keep customer contact fields out of the summary.
+Write separate classifier, anomaly, and evidence scores with SHAP reason codes, and require a rationale before a case disposition.
 ```
+
+## Independent Phase 4 review
+
+Reviewed Phase 4 against `docs/project_specification.md` sections 9–11 and 14–18, the Phase 4 plan in this log, and the Cursor rules. Phase 5 was not started. `dashboard/app.py` still refuses to launch.
+
+### Scope inspected
+
+`src/sentinel/risk/` (`queue`, `select`, `explain`, `reasons`), `src/sentinel/investigations/workflow.py`, related constants and models, `tests/unit/test_phase4_rules.py`, `tests/integration/test_queue.py`, `docs/investigation_workflow.md`, `docs/model_card.md`, `docs/architecture.md`, `docs/governance.md`, and the baseline `reports/model/queue.json` / `metrics.json` alignment.
+
+### Commands and results
+
+```text
+ruff check src tests
+All checks passed!
+```
+
+Before corrections:
+
+```text
+pytest -q
+32 passed, 1 warning in 7.17s
+```
+
+After High corrections:
+
+```text
+ruff check src tests
+All checks passed!
+
+pytest -q
+32 passed, 1 warning in 6.70s
+```
+
+The warning remains Python 3.12's sqlite3 datetime adapter deprecation via SQLAlchemy.
+
+Baseline reproducibility spot-check: `choose_alert_model` selects logistic regression before augmentation at threshold 0.9308466056539767; `queue.json` alert_count 109 matches that model's stratified test alert volume; 0 suspected-activity alerts; 0 cases; three score kinds present; operational points integer-valued in [0, 80] on the baseline book.
+
+### Findings corrected in this review
+
+| Severity | Finding | Correction |
+|---|---|---|
+| High | Linking a later same-account alert did not extend transaction evidence to that alert's timestamp, so the linked alert's own transaction could be missing from the case. | `_attach_history` skips duplicates; `link_alert` extends history to the linked alert time. Integration assertions added. |
+| High | `docs/model_card.md` still claimed operational scores, SHAP, alerts, and cases were not produced, and that the run wrote no alerts. | Card status, score table, ethics, and limitations updated to the measured Phase 4 queue. |
+
+### Unresolved findings
+
+| Severity | Finding |
+|---|---|
+| Medium | `alerts.assigned_to` is never set by the workflow. Case ownership is only carried through audit `actor` fields. |
+| Medium | No dedicated test re-runs the queue twice to assert identical alert ids; reproducibility is covered by the shared seed path and the metrics/queue volume match. |
+| Medium | Disposition rationale is stored in `audit_events.details` (required for audit history). Application structured logs still omit note and rationale text. |
+| Low | SQLite datetime adapter deprecation warning on the queue integration test. |
+| Low | Phase 4 acceptance criteria lived in the plan bullets rather than a formal table until this review. |
+
+No Critical findings remain.
+
+### Acceptance criteria status
+
+| Criterion | Status |
+|---|---|
+| Supervised alert model chosen from validation F1 only | Met |
+| Stratified test fold scored; threshold from validation | Met |
+| Classifier, anomaly, and operational scores stored separately with notes | Met |
+| Observable reason codes and SHAP model contributions distinct from dispositions | Met |
+| Case lifecycle NEW → TRIAGED → UNDER_REVIEW → DISPOSITIONED → CLOSED | Met |
+| Escalation and reopening supported; disposition requires rationale | Met |
+| Case fields: id, alerts, customer/account, history, evidence, notes, risk indicators, priority, rationale, timestamps, audit | Met |
+| No automatic SAR, account restriction, or adverse customer decision | Met |
+| Suspected activity not treated as confirmed fraud; not in the binary queue | Met |
+| Ground truth remains in `fraud_labels` only | Met |
+| Dashboard not implemented | Met |
+| Meaningful automated tests executed | Met |
+
+### Recommendation
+
+**GO** for Phase 5 when the developer explicitly approves it. Do not start the Streamlit dashboard in this review.
+
+## Phase 5 plan
+
+Developer approved Phase 5 on 2026-12-08. Build the Streamlit operations console. Do not start Phase 6.
+
+### Blockers checked
+
+- Phase 4 queue, scores, reasons, and case workflow exist and tests pass.
+- Plotly is already a dependency. Streamlit must be added.
+- `dashboard/app.py` still refuses to launch and must be replaced with a real app that calls `src/sentinel`.
+- Baseline DB, metrics, and queue artifacts are local/gitignored; the app must load measured figures or explain that the book is missing.
+
+### Plan
+
+1. Add a `sentinel.dashboard` package for read queries, Plotly chart builders, and thin wrappers around the investigation workflow.
+2. Replace `dashboard/app.py` with a five-page Streamlit console: executive overview, alert queue, investigation workspace, fraud analytics, and model performance.
+3. Keep business rules in `src/sentinel`. Presentation only renders and collects investigator input.
+4. Show counts with rates, pair every chart with a table or text summary, and avoid color-only status cues.
+5. Do not display emails or phone numbers. Do not log note text. Do not file SARs or restrict accounts.
+6. Add tests for the query/action layer and update docs and Cursor rules.
+
+### Acceptance criteria
+
+- Five pages exist and launch through Streamlit.
+- Overview, queue, analytics, and model pages use database or `reports/model` figures; no fabricated metrics.
+- Investigation workspace opens cases, transitions, and notes only through `sentinel.investigations.workflow`.
+- Disposition still requires a rationale; account status is unchanged by dashboard actions.
+- Charts include a companion table or summary; transaction counts appear beside rates.
+- Customer emails and phone numbers are not shown; structured logs omit note text.
+- Automated tests cover query integrity and workflow wiring; the suite passes.
+- Phase 6 notebook work is not started.

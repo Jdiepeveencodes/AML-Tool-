@@ -1,4 +1,4 @@
-"""Model training and evaluation.
+"""Model training and evaluation for the fictional Sentinel book.
 
-Not implemented. Phase 3 has not been approved.
+Phase 4 owns alert reason codes, SHAP, and operational risk scores.
 """

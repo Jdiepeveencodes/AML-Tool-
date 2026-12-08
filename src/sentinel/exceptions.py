@@ -19,3 +19,11 @@ class DataValidationError(SentinelError):
 
 class AnalysisError(SentinelError):
     """Raised when exploratory analysis cannot read a usable book."""
+
+
+class TrainingError(SentinelError):
+    """Raised when a model run cannot be fit or evaluated honestly."""
+
+
+class WorkflowError(SentinelError):
+    """Raised when an investigation action breaks the case lifecycle."""

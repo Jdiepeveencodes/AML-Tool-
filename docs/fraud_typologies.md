@@ -42,7 +42,7 @@ These rows use `label_role = suspected_activity` and `is_confirmed_fraud = 0`. T
 | suspected_money_laundering | An ATM deposit that is large relative to the customer's usual debit size and unlike the payroll ACH credits on the account. No reporting threshold is encoded. |
 | other_suspicious | A recent phone change and a peer-to-peer payment to a new person, without a confirmed-fraud label. |
 
-The test profile contains 16 suspected rows so the separation is exercised. The baseline profile contains none, because its accepted population is 99,500 legitimate transactions and 500 confirmed-fraud transactions. Phase 3 adds the further 2,000 typology rows, including money-mule examples, to training data only.
+The test profile contains 16 suspected rows so the separation is exercised. The baseline profile contains none, because its accepted population is 99,500 legitimate transactions and 500 confirmed-fraud transactions. Phase 3 stores 2,000 further typology rows in `synthetic_training_records`. The 250 money-mule rows stay suspected activity and stay out of the binary matrix. The other 1,750 are confirmed fraud and are appended to the training partition only.
 
 ## What an investigator would still have to decide
 

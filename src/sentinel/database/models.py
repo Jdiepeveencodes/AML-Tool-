@@ -11,13 +11,17 @@ from datetime import datetime
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from sentinel.data.constants import REASON_CODES, REASON_SOURCES, SCORE_KINDS
 
 LABEL_ROLE_CHECK = (
     "(label_role = 'confirmed_fraud' AND is_confirmed_fraud = 1 "
@@ -218,7 +222,7 @@ class FraudLabel(Base):
 
 
 class SyntheticTrainingRecord(Base):
-    """Placeholder for Phase 3 augmentation rows. Phase 1 leaves this table empty."""
+    """Phase 3 augmentation rows. Money-mule rows are suspected activity, not confirmed fraud."""
 
     __tablename__ = "synthetic_training_records"
 
@@ -234,7 +238,7 @@ class SyntheticTrainingRecord(Base):
 
 
 class Alert(Base):
-    """Investigator queue row. Unused until Phase 4."""
+    """Queue row for one scored transaction. Generation leaves this table empty."""
 
     __tablename__ = "alerts"
 
@@ -248,6 +252,58 @@ class Alert(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     assigned_to: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+def _sql_list(values: tuple[str, ...]) -> str:
+    return ", ".join(f"'{value}'" for value in values)
+
+
+class AlertScore(Base):
+    """One of the three scores stored for an alert. They are not interchangeable."""
+
+    __tablename__ = "alert_scores"
+    __table_args__ = (
+        UniqueConstraint("alert_id", "score_kind", name="uq_alert_scores_kind"),
+        CheckConstraint(
+            f"score_kind IN ({_sql_list(SCORE_KINDS)})",
+            name="ck_alert_scores_kind",
+        ),
+        Index("ix_alert_scores_alert_id", "alert_id"),
+    )
+
+    score_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alert_id: Mapped[int] = mapped_column(ForeignKey("alerts.alert_id"), nullable=False)
+    score_kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    score_value: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+class AlertReason(Base):
+    """Observable evidence or a model contribution. Not an investigator conclusion."""
+
+    __tablename__ = "alert_reasons"
+    __table_args__ = (
+        UniqueConstraint(
+            "alert_id",
+            "reason_code",
+            "source",
+            name="uq_alert_reasons_code_source",
+        ),
+        CheckConstraint(
+            f"reason_code IN ({_sql_list(REASON_CODES)})",
+            name="ck_alert_reasons_code",
+        ),
+        CheckConstraint(
+            f"source IN ({_sql_list(REASON_SOURCES)})",
+            name="ck_alert_reasons_source",
+        ),
+        Index("ix_alert_reasons_alert_id", "alert_id"),
+    )
+
+    reason_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alert_id: Mapped[int] = mapped_column(ForeignKey("alerts.alert_id"), nullable=False)
+    reason_code: Mapped[str] = mapped_column(String(40), nullable=False)
+    source: Mapped[str] = mapped_column(String(32), nullable=False)
+    contribution: Mapped[float | None] = mapped_column(Float)
 
 
 class Case(Base):

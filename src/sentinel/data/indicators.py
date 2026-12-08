@@ -1,9 +1,9 @@
-"""Point-in-time behavioral indicators used to test overlap.
+"""Point-in-time behavioral indicators.
 
-These columns are diagnostics. They are not stored on ``transactions`` and
-they are not model features. Each indicator uses only events and posted
-transactions at or before the row being scored, except that the row's own
-attributes are the thing being described.
+Phase 1 uses these flags to test overlap. Phase 3 copies the same flags into
+the in-memory feature matrix. They are not stored on ``transactions``. Each
+indicator uses only events and posted transactions at or before the row being
+scored, except that the row's own attributes are the thing being described.
 """
 
 from __future__ import annotations

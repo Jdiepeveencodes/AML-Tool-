@@ -1,4 +1,9 @@
-"""Point-in-time feature engineering.
+"""Point-in-time feature engineering for the fictional Sentinel book."""
 
-Not implemented. Phase 3 has not been approved.
-"""
+from sentinel.features.point_in_time import (
+    MODEL_CATEGORICAL,
+    MODEL_NUMERIC,
+    build_feature_frame,
+)
+
+__all__ = ["MODEL_CATEGORICAL", "MODEL_NUMERIC", "build_feature_frame"]

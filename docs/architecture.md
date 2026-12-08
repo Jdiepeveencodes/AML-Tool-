@@ -39,10 +39,10 @@ World generation and transaction generation each construct their own NumPy gener
 | `sentinel.data` | Build customers, activity, labels, and integrity checks. |
 | `sentinel.database` | SQLAlchemy schema, bulk insert, CSV export. |
 | `sentinel.analysis` | Describe distributions, imbalance, typologies, and data quality. Phase 2. |
-| `sentinel.features` | Not implemented. Phase 3. |
-| `sentinel.ml` | Not implemented. Phase 3. |
-| `sentinel.risk` | Not implemented. Phase 4. |
-| `sentinel.investigations` | Not implemented. Phase 4. Schema tables exist. |
+| `sentinel.features` | Point-in-time behavioral features. Phase 3. |
+| `sentinel.ml` | Splits, augmentation, model comparison, and metrics. Phase 3. |
+| `sentinel.risk` | Evidence points, SHAP contributions, and the alert queue. Phase 4. |
+| `sentinel.investigations` | Investigator case lifecycle. Phase 4. |
 
 Presentation code is limited to `dashboard/app.py`, which refuses to launch. Business rules stay under `src/sentinel`.
 
@@ -68,7 +68,7 @@ erDiagram
     cases ||--o{ alerts : groups
 ```
 
-`fraud_labels` is the only table that stores ground truth. `synthetic_training_records` is empty until Phase 3. `alerts`, `cases`, `case_notes`, and `case_evidence` are empty until Phase 4. `audit_events` stores one row per generation run.
+`fraud_labels` is the only table that stores ground truth for the baseline book. `python -m sentinel.ml.train` replaces `synthetic_training_records` with the Phase 3 augmentation rows. Generation itself leaves that table empty. `python -m sentinel.risk.queue` writes alerts, alert scores, and alert reasons for the held-out test fold. It leaves cases, notes, and evidence empty. `audit_events` stores the generation row and, after the queue runs, an `alerts_generated` row.
 
 Money is integer cents. SQLite foreign keys are enabled on every connection. Indexes cover account activity by time, transaction time, channel, devices by customer, and label role.
 
@@ -88,4 +88,12 @@ Money is integer cents. SQLite foreign keys are enabled on every connection. Ind
 
 ## What Phase 1 does not do
 
-It does not train a model, score alerts, open cases, explain a prediction with SHAP, or render a dashboard. It does not submit SARs or restrict accounts.
+Phase 1 does not train a model, score alerts, open cases, explain a prediction with SHAP, or render a dashboard. It does not submit SARs or restrict accounts.
+
+## What Phase 3 adds
+
+`sentinel.features` builds one row per transaction from earlier posted activity, device enrollment, payees on file, and profile events at or before that timestamp. `sentinel.ml.train` splits the binary population, stores 2,000 augmentation records, fits four models, and writes metrics.
+
+## What Phase 4 adds
+
+`sentinel.risk.queue` loads the validation-selected supervised model and the Isolation Forest from the same stage. It scores the stratified test fold, keeps rows at or above the validation threshold, and stores a classifier score, an anomaly score, and integer evidence points on each alert. SHAP groups become `model_contribution` reasons. Observable flags become `observable_evidence` reasons. `sentinel.investigations.workflow` opens cases, attaches transactions at or before the alert time, and moves a case through triage, review, escalation, disposition, close, and reopen. A disposition requires an investigator and a rationale. The dashboard remains Phase 5.

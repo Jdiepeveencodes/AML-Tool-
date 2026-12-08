@@ -135,27 +135,35 @@ Index: `label_role`.
 
 ## synthetic_training_records
 
-Empty in Phase 1. Columns reserved for Phase 3 augmentation: `training_record_id`, `typology`, `label_role`, `suspicion_type`, `is_confirmed_fraud`, `source`, `random_seed`, `created_at`, `scenario`.
+Generation leaves this table empty. `python -m sentinel.ml.train` replaces its rows with the Phase 3 augmentation set. Columns: `training_record_id`, `typology`, `label_role`, `suspicion_type`, `is_confirmed_fraud`, `source`, `random_seed`, `created_at`, `scenario`. Money-mule rows use `label_role = suspected_activity` and `is_confirmed_fraud = 0`.
 
 ## alerts
 
-Empty in Phase 1. Columns: `alert_id`, `transaction_id`, `account_id`, `case_id`, `status`, `assigned_to`, `created_at`. No score column is stored, because Phase 1 does not compute scores.
+Generation leaves this table empty. `python -m sentinel.risk.queue` replaces unlinked rows. Columns: `alert_id`, `transaction_id`, `account_id`, `case_id`, `status`, `assigned_to`, `created_at`. Status is `open` until an investigator links the alert to a case, when it becomes `linked`. Scores are not columns on this table.
+
+## alert_scores
+
+One row per score kind. `score_kind` is `classifier_score`, `anomaly_score`, or `operational_risk_score`. `classifier_score` is an uncalibrated model score. `anomaly_score` is the Isolation Forest score, with higher meaning more anomalous. `operational_risk_score` is integer evidence points from 0 to 100. The three values are not confirmed-fraud probabilities.
+
+## alert_reasons
+
+`reason_code` is one of `unfamiliar_device`, `amount_deviation`, `unusual_frequency`, `unfamiliar_counterparty`, `geographic_inconsistency`, `recent_profile_change`, or `amount_relative_to_balance`. `source` is `observable_evidence` or `model_contribution`. `contribution` is the SHAP sum for a model contribution and null for observable evidence. A reason is not an investigator conclusion.
 
 ## cases
 
-Empty in Phase 1. Allowed `status` values: `NEW`, `TRIAGED`, `UNDER_REVIEW`, `DISPOSITIONED`, `CLOSED`, `ESCALATED`, `REOPENED`.
+The queue does not insert cases. An investigator opens one with `sentinel.investigations.workflow`. Allowed `status` values: `NEW`, `TRIAGED`, `UNDER_REVIEW`, `DISPOSITIONED`, `CLOSED`, `ESCALATED`, `REOPENED`.
 
-Allowed `disposition` values, once Phase 4 writes them: `confirmed_fraud`, `false_positive`, `suspicious_activity_requiring_escalation`, `additional_evidence_required`, `no_determination`.
+Allowed `disposition` values, written only with a rationale: `confirmed_fraud`, `false_positive`, `suspicious_activity_requiring_escalation`, `additional_evidence_required`, `no_determination`.
 
 Other columns: `case_id`, `case_number`, `customer_id`, `account_id`, `priority`, `disposition_rationale`, `created_at`, `updated_at`, `closed_at`.
 
 ## case_notes
 
-Empty in Phase 1. Columns: `note_id`, `case_id`, `author`, `body`, `created_at`.
+Written when an investigator adds a note. Columns: `note_id`, `case_id`, `author`, `body`, `created_at`. The application log records the note id, not the body.
 
 ## case_evidence
 
-Empty in Phase 1. Columns: `evidence_id`, `case_id`, `evidence_type`, `reference_table`, `reference_id`, `description`, `created_at`.
+Written when a case is opened. Columns: `evidence_id`, `case_id`, `evidence_type`, `reference_table`, `reference_id`, `description`, `created_at`. Transaction evidence is limited to rows at or before the alert timestamp. `risk_indicator` points at observable evidence. `model_contribution` points at a SHAP reason and is not a conclusion.
 
 ## audit_events
 

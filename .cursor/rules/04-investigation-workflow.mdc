@@ -21,5 +21,5 @@ Dispositions are only: confirmed fraud, false positive, suspicious activity requ
 case.disposition = "confirmed_fraud" if score > 0.8 else "false_positive"
 
 # GOOD
-raise RuntimeError("Case disposition is Phase 4 and has not been approved.")
+raise WorkflowError("Disposition requires an investigator rationale.")
 ```
