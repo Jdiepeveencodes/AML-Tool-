@@ -1,0 +1,25 @@
+---
+description: Synthetic banking data integrity and label separation
+alwaysApply: true
+---
+
+# Banking data
+
+Specification sections 5–7 and `docs/data_dictionary.md` control the synthetic book. Column lists live there.
+
+- Ground truth lives in `fraud_labels` only. Do not add label columns to `transactions`.
+- Keep confirmed fraud, suspected activity, and legitimate activity as separate `label_role` values. Suspected money mule activity, suspected money laundering, and other unresolved suspicion are not confirmed fraud.
+- The binary classification population is legitimate plus confirmed fraud. Exclude suspected activity from that population.
+- Fraud must overlap legitimate behavior. Do not leave a channel, transaction type, or decline reason that appears only on confirmed fraud.
+- Posted debits and credits must reconcile to the cent from the opening balance. Declined transactions keep `balance_before_cents` equal to `balance_after_cents`.
+- Do not store race, ethnicity, religion, national origin, sex, or age.
+- Emails use `@sentinel-community.test`. Phones use the `555-010` fictional prefix.
+- The 2,000 extra typology rows are Phase 3. Do not add them during an earlier phase.
+
+```python
+# BAD
+labels["is_confirmed_fraud"] = labels["suspicion_type"] != "none"
+
+# GOOD
+binary = labels[labels["label_role"].isin(["legitimate", "confirmed_fraud"])]
+```

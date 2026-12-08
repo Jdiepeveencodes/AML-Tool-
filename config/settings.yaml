@@ -1,0 +1,42 @@
+# Sentinel Community Bank — fictional simulation configuration.
+# Change a profile or the seed here. Do not point this file at real customer data.
+
+project:
+  institution: Sentinel Community Bank
+  currency: USD
+  # Fixed clock so regeneration does not depend on the wall clock.
+  simulation_end: "2026-03-31T23:59:59"
+
+random:
+  seed: 42
+
+active_profile: baseline
+
+paths:
+  database: data/processed/sentinel.db
+  csv_dir: data/synthetic
+
+profiles:
+  # Small book used by automated tests and local smoke runs.
+  # 50 customers, 500 transactions, 24 confirmed fraud, 16 suspected (not confirmed).
+  test:
+    n_customers: 50
+    n_legitimate: 460
+    n_confirmed_fraud: 24
+    n_suspected_activity: 16
+    period_days: 90
+    n_merchants: 120
+    n_counterparties: 100
+
+  # Portfolio baseline required by the Phase 1 acceptance criteria.
+  # 5,000 customers, 100,000 transactions, 500 confirmed fraud, 99,500 legitimate.
+  # Suspected-activity examples are implemented and covered by the test profile.
+  # The additional 2,000 typology training rows are Phase 3 and are not part of this book.
+  baseline:
+    n_customers: 5000
+    n_legitimate: 99500
+    n_confirmed_fraud: 500
+    n_suspected_activity: 0
+    period_days: 90
+    n_merchants: 400
+    n_counterparties: 800

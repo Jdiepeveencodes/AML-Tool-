@@ -1,0 +1,28 @@
+---
+description: Phase gates, progress notes, and release boundaries
+alwaysApply: true
+---
+
+# Development process
+
+Specification sections 17 and 18 control phases and the agent protocol.
+
+Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 2 is approved. Do not start Phase 3 until the developer explicitly approves it.
+
+At the start of an approved phase, inspect the repository, review the specification and these rules, name blockers, present a short plan, and define acceptance criteria.
+
+During the phase, work incrementally, run tests, preserve working behavior, and update `docs/development_log.md`.
+
+At the end, report completed functionality, files, commands, actual test results, limitations, outstanding issues, acceptance status, and a recommended commit message.
+
+- Do not commit generated datasets, SQLite files, or model binaries.
+- Do not push, publish, or deploy unless the developer asks.
+- Do not fabricate model metrics, test results, or investigation outcomes.
+
+```python
+# BAD
+train_random_forest(features)
+
+# GOOD
+raise RuntimeError("Model training is Phase 3 and has not been approved.")
+```

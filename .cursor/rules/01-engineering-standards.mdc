@@ -1,0 +1,26 @@
+---
+description: Python architecture and code quality for Sentinel
+alwaysApply: true
+---
+
+# Engineering standards
+
+Specification section 14 controls these standards. Keep business rules in `src/sentinel`. Presentation code may only call them.
+
+- Type-hint public functions and classes, and give them docstrings.
+- Use descriptive names and structured logging. Log counts and identifiers, not customer names, emails, phone numbers, or note text.
+- Money is integer cents. Do not use binary floats for amounts or balances.
+- Generators draw randomness only from the configured NumPy seed and a seeded Faker instance.
+- Resolve paths from the project root. Do not hardcode a machine-specific absolute path.
+- Validate configuration and inputs before use. Raise `SentinelError` subclasses. Do not use a bare `except`.
+- Use parameterized SQL. Leave SQLite foreign keys enabled.
+- Introduce a dependency only when the approved phase requires it.
+- Do not present placeholder behavior as a completed feature.
+
+```python
+# BAD
+balance = opening - float(amount_dollars)
+
+# GOOD
+balance_after_cents = balance_before_cents - amount_cents
+```

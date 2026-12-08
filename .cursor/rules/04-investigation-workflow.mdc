@@ -1,0 +1,25 @@
+---
+description: Alert queue, investigation lifecycle, and case dispositions
+alwaysApply: true
+---
+
+# Investigation workflow
+
+Specification section 11 controls the case lifecycle. Schema tables may exist before that workflow is built. Do not fill them with invented alerts, scores, notes, or dispositions.
+
+Lifecycle: NEW → TRIAGED → UNDER REVIEW → DISPOSITIONED → CLOSED. Support escalation and reopening where the specification allows it.
+
+Dispositions are only: confirmed fraud, false positive, suspicious activity requiring escalation, additional evidence required, and no determination.
+
+- Each case needs an identifier, linked alerts, customer and account references, transaction history, evidence, investigator notes, risk indicators, priority, disposition rationale, timestamps, and audit history.
+- Do not automatically submit SARs, restrict accounts, or make adverse customer decisions.
+- Do not treat suspected activity as confirmed fraud.
+- Phase 1 writes one audit row for dataset generation and leaves alerts, cases, notes, and evidence empty.
+
+```python
+# BAD
+case.disposition = "confirmed_fraud" if score > 0.8 else "false_positive"
+
+# GOOD
+raise RuntimeError("Case disposition is Phase 4 and has not been approved.")
+```

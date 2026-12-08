@@ -1,0 +1,95 @@
+# Sentinel
+
+Synthetic fraud-detection and investigation platform for **Sentinel Community Bank**, a fictional U.S. retail institution.
+
+The bank's monitoring book mixes ordinary customer behavior with a small number of confirmed-fraud scenarios. Fraud is not marked by a single channel, amount, device, or decline reason. Confirmed fraud, legitimate activity, and suspected activity are separate labels. Suspected money mule activity and suspected money laundering are not treated as proved fraud.
+
+This repository is an educational simulation. It is not production banking software. It does not connect to a live bank, file suspicious-activity reports, or restrict accounts. Do not load real customer data into it.
+
+## Phase status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Synthetic book, schema, validation, tests | Complete |
+| 2 | Exploratory analysis | Complete |
+| 3 | Features, models, augmentation | Not started |
+| 4 | Alerts, reason codes, cases | Not started |
+| 5 | Streamlit operations dashboard | Not started |
+| 6 | Coursera notebook and publication polish | Not started |
+
+Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Neither phase trains a model or opens cases. No model metrics are claimed.
+
+## Baseline book
+
+Generated with seed `42` and a window ending `2026-03-31T23:59:59`:
+
+| | Count |
+|---|---:|
+| Customers | 5,000 |
+| Transactions | 100,000 |
+| Legitimate | 99,500 |
+| Confirmed fraud | 500 |
+| Suspected activity | 0 |
+
+The test profile (50 customers, 500 transactions, 24 confirmed fraud, 16 suspected) is what `pytest` builds. Suspected-activity labels are implemented there. The extra 2,000 typology rows belong to Phase 3.
+
+Channels: debit card, ACH, wire, ATM, peer-to-peer, and mobile check deposit. Amounts and balances are integer cents.
+
+## Setup
+
+Requires Python 3.12. From this directory:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+On macOS or Linux, activate with `source .venv/bin/activate` instead.
+
+`requirements.txt` pins the versions used to generate the book. Changing NumPy or Faker can change the draw. Regenerate after a pin change.
+
+## Tests
+
+```powershell
+pytest
+```
+
+The suite uses the test profile in a temporary directory. It checks configuration, cent-level posting, point-in-time indicators, label separation, reproducibility, foreign keys, and CSV export.
+
+```powershell
+ruff check src tests
+```
+
+## Generate data
+
+```powershell
+python -m sentinel.data.generate --profile test
+python -m sentinel.data.generate --profile baseline
+```
+
+Outputs, all gitignored:
+
+- `data/processed/sentinel.db`
+- `data/synthetic/*.csv`
+
+Generation validates balances, keys, timestamps, label roles, and behavior overlap before it returns. A failed check raises and does not leave a silent partial success. `--seed` overrides the YAML seed. `--skip-csv` skips the export.
+
+## Exploratory analysis
+
+After a book has been generated:
+
+```powershell
+python -m sentinel.analysis.explore --profile baseline
+```
+
+This writes `reports/eda/summary.json` and `reports/eda/eda.html`. Both are gitignored. The measured write-up is `docs/exploratory_analysis.md`. Charts show counts and rates. Suspected activity is reported separately from confirmed fraud. The command does not train a model.
+
+## Layout
+
+`src/sentinel/data` generates the book. `src/sentinel/database` is the SQLite schema. `config/settings.yaml` holds the profiles. `docs/` holds the specification, data dictionary, typology notes, governance notes, and model card. `dashboard/app.py` refuses to launch until Phase 5.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

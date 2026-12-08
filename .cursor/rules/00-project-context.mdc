@@ -1,0 +1,25 @@
+---
+description: Sentinel purpose, priorities, and portfolio boundaries
+alwaysApply: true
+---
+
+# Project context
+
+`docs/project_specification.md` is the authoritative requirements source. Follow it. Do not restate or invent requirements that the specification does not contain.
+
+Sentinel Community Bank is a fictional educational simulation of a financial-crimes operations platform. Every person, account, device, and transaction is synthetic. Describe the project that way. Do not present it as production banking software.
+
+Priorities, in order: portfolio quality, realistic investigation workflows, technical accuracy and reproducibility, explainable machine learning, maintainable architecture, then the Coursera notebook.
+
+- Do not use real customer information, proprietary bank rules, confidential employer information, or live bank integrations.
+- Do not store secrets, API keys, or live bank credentials.
+- Do not add operational instructions for committing fraud or bypassing real bank controls.
+- Do not start a later phase until the developer explicitly approves it in the conversation. Phase 2 is approved. Do not start Phase 3.
+
+```python
+# BAD
+"This service files SARs against live customer accounts."
+
+# GOOD
+"This educational simulation generates synthetic alerts for a fictional bank."
+```

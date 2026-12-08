@@ -1,0 +1,24 @@
+---
+description: Model evaluation, leakage prevention, and explainability
+alwaysApply: true
+---
+
+# Machine learning
+
+Specification sections 8–10 control features, models, and explanations. Model training is Phase 3. SHAP and alert reason codes are Phase 4. Do not fabricate metrics.
+
+- A feature may use only information known at the transaction timestamp. Exclude future activity, investigation outcomes, fraud labels, and case dispositions from inputs.
+- Exclude raw customer identifiers and protected demographic attributes from predictive features.
+- Split the baseline book before adding synthetic augmentation. Fit preprocessing only on the training partition. Keep augmentation out of validation and test data.
+- Select alert thresholds on validation data. Compare models before and after augmentation on the same evaluation set.
+- Report accuracy, precision, recall, F1, ROC-AUC, PR-AUC or average precision, false-positive rate, the confusion matrix, precision at K, alert volume, and fraud value only from a run that actually happened.
+- Keep anomaly scores, model probabilities, and operational risk scores distinct. Do not present an uncalibrated score as a confirmed-fraud probability.
+- Distinguish model contributions from investigator conclusions.
+
+```python
+# BAD: label joined into the feature frame
+features = transactions.merge(fraud_labels, on="transaction_id")
+
+# GOOD
+features = point_in_time_features(transactions, as_of=transactions["timestamp"])
+```

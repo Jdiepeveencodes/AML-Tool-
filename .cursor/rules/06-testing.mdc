@@ -1,0 +1,25 @@
+---
+description: Automated tests and acceptance evidence
+alwaysApply: true
+---
+
+# Testing
+
+Specification section 19 lists Phase 1 acceptance criteria. Later phases add their own criteria in the development log before implementation, drawn from the specification.
+
+- A behavior change needs a test that asserts the outcome.
+- Run the relevant tests and report the command and the result. Do not claim a test passed unless it was executed.
+- Cover counts, primary keys, foreign keys, balance reconciliation, timestamps, label separation, behavior overlap, and synthetic identifiers for generation changes.
+- Tests must fail if suspected activity is treated as confirmed fraud, if a label column appears on `transactions`, or if a declined transaction changes the posted balance.
+- Do not weaken a test to match an accidental generator result.
+- Do not commit generated SQLite files, CSV exports, or model binaries. Tests may write those under a temporary directory.
+
+```python
+# BAD
+def test_generation():
+    assert True  # checked manually
+
+# GOOD
+def test_declined_transaction_does_not_move_balance(posted):
+    assert posted.balance_before_cents == posted.balance_after_cents
+```

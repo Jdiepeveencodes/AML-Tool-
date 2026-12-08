@@ -1,0 +1,91 @@
+# Architecture
+
+Sentinel is a fictional retail-bank fraud simulation. Phase 1 builds the synthetic book, the relational store, and the checks that keep that book honest. Later phases add features, models, investigations, and a dashboard. Those packages exist so the layout is stable. They do not implement those phases.
+
+## Runtime
+
+```text
+config/settings.yaml
+        |
+        v
+sentinel.config.load_settings
+        |
+        v
+sentinel.data.world.build_world
+        |
+        v
+sentinel.data.activity.build_activity
+        |
+        v
+sentinel.data.ledger.post_ledger
+        |
+        v
+sentinel.data.validate.validate_frames
+        |
+        v
+SQLite + CSV export
+        |
+        v
+sentinel.data.validate.validate_database
+```
+
+World generation and transaction generation each construct their own NumPy generator from the configured seed. Faker is seeded only while names and merchant names are created. The simulation clock is `project.simulation_end` minus `period_days`. It does not read the wall clock.
+
+## Packages
+
+| Package | Phase 1 responsibility |
+|---|---|
+| `sentinel.config` | Load and validate YAML profiles. |
+| `sentinel.data` | Build customers, activity, labels, and integrity checks. |
+| `sentinel.database` | SQLAlchemy schema, bulk insert, CSV export. |
+| `sentinel.analysis` | Describe distributions, imbalance, typologies, and data quality. Phase 2. |
+| `sentinel.features` | Not implemented. Phase 3. |
+| `sentinel.ml` | Not implemented. Phase 3. |
+| `sentinel.risk` | Not implemented. Phase 4. |
+| `sentinel.investigations` | Not implemented. Phase 4. Schema tables exist. |
+
+Presentation code is limited to `dashboard/app.py`, which refuses to launch. Business rules stay under `src/sentinel`.
+
+## Relational model
+
+```mermaid
+erDiagram
+    customers ||--o{ accounts : owns
+    customers ||--o{ devices : enrolls
+    customers ||--o{ account_events : has
+    accounts ||--o{ transactions : posts
+    accounts ||--o{ account_events : has
+    merchants ||--o{ transactions : accepts
+    counterparties ||--o{ transactions : receives
+    counterparties ||--o{ account_events : payee
+    devices ||--o{ transactions : used_by
+    transactions ||--|| fraud_labels : labeled
+    transactions ||--o{ alerts : may_raise
+    accounts ||--o{ cases : investigated
+    customers ||--o{ cases : investigated
+    cases ||--o{ case_notes : contains
+    cases ||--o{ case_evidence : contains
+    cases ||--o{ alerts : groups
+```
+
+`fraud_labels` is the only table that stores ground truth. `synthetic_training_records` is empty until Phase 3. `alerts`, `cases`, `case_notes`, and `case_evidence` are empty until Phase 4. `audit_events` stores one row per generation run.
+
+Money is integer cents. SQLite foreign keys are enabled on every connection. Indexes cover account activity by time, transaction time, channel, devices by customer, and label role.
+
+## Label roles
+
+| `label_role` | `is_confirmed_fraud` | Typology | Suspicion |
+|---|---|---|---|
+| `legitimate` | 0 | null | `none` |
+| `confirmed_fraud` | 1 | one of the seven transactional typologies | `none` |
+| `suspected_activity` | 0 | null | mule, laundering, or other |
+
+`binary_classification_labels` returns only legitimate and confirmed-fraud rows. Suspected activity is kept for investigation research and is not a negative or a positive class.
+
+## Reproducibility
+
+`python -m sentinel.data.generate --profile baseline` replaces `data/processed/sentinel.db` and rewrites `data/synthetic/*.csv`. Both paths are gitignored. The same seed and the pinned versions in `requirements.txt` reproduce the book. A dependency upgrade can change Faker names or NumPy draws, so regenerate after changing pins and do not treat an old database as current.
+
+## What Phase 1 does not do
+
+It does not train a model, score alerts, open cases, explain a prediction with SHAP, or render a dashboard. It does not submit SARs or restrict accounts.
