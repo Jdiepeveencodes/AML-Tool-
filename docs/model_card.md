@@ -48,13 +48,15 @@ Augmented training size is 61,750 rows in both splits. Synthetic rows use their 
 
 ## Features
 
-Numeric inputs, kept in integer cents or basis points until scikit-learn scales them: amount, balance before the transaction, amount relative to that balance, prior posted-debit count, median, and mean, amount relative to that median, counts in the prior 1 and 7 days, prior same-channel count, account tenure in days, unfamiliar merchant, hour, day of week, unfamiliar device, geographic inconsistency, amount deviation, recent profile change, and new counterparty.
+Numeric inputs, kept in integer cents or basis points until scikit-learn scales them: amount, balance before the transaction, amount relative to that balance, prior posted-debit count, median, and mean, amount relative to that median, counts in the prior 1 and 7 days, prior same-channel count, account tenure in days, unfamiliar merchant, hour, day of week, unfamiliar device, amount deviation, recent profile change, and new counterparty.
 
 Categorical inputs: channel, transaction type, and direction.
 
 `StandardScaler` and `OneHotEncoder(handle_unknown="ignore")` sit inside each model pipeline and are fit on that model's training rows only. For logistic regression before augmentation, the scaled amount mean equals the training-column mean of `amount_cents` (the metrics file records both).
 
-Excluded from the matrix: customer id, account id, name, email, phone, street, segment, postal code, label fields, disposition, and case id. Segment is omitted because the student and affluent labels can stand in for age and income. Raw state is omitted. The geographic inconsistency flag is the geography feature. Elder exploitation is a phone-change and wire pattern. There is no age field. Labels are joined only to build `y`. They are not model inputs.
+Excluded from model inputs: customer id, account id, name, email, phone, street, segment, city, state, region, postal code, raw location fields, label fields, disposition, and case id. Segment is omitted because the student and affluent labels can stand in for age and income. Raw geography is omitted. `geographic_inconsistency` is computed for investigators and operational evidence points but is **not** passed to Isolation Forest, logistic regression, or the random forest, because it concentrates on confirmed-fraud rows in this simulator. Elder exploitation is a phone-change and wire pattern. There is no age field. Labels are joined only to build `y`. They are not model inputs.
+
+After changing the model input set, regenerate `reports/model/metrics.json` with `python -m sentinel.ml.train --profile baseline` before treating the tables below as current.
 
 ## Model settings
 
@@ -121,7 +123,7 @@ The baseline queue uses the supervised model with the best stratified validation
 
 ## Ethical considerations
 
-See `docs/governance.md`. A false positive is a customer-harm outcome even in a simulation. The geographic inconsistency flag can still track where the simulator placed activity. Segment and raw state are withheld for that reason. Human review is required before any disposition. The Phase 4 queue writes alerts and reason codes; it does not open cases, set dispositions, file a suspicious-activity report, or restrict an account.
+See `docs/governance.md`. A false positive is a customer-harm outcome even in a simulation. Segment and raw geography stay out of the model. Home-state mismatch remains an observable reason for investigators and is audited with `sentinel.analysis.bias`; it is not a model feature. Human review is required before any disposition. The Phase 4 queue writes alerts and reason codes; it does not open cases, set dispositions, file a suspicious-activity report, or restrict an account.
 
 ## Limitations
 
@@ -132,4 +134,4 @@ See `docs/governance.md`. A false positive is a customer-harm outcome even in a 
 - Augmentation did not improve the stratified supervised models. It improved the anomaly model on both splits and the chronological logistic regression.
 - Isolation Forest contamination follows the training positive rate. Its score is an anomaly ranking. On the stratified test, precision at the validation F1 threshold is 0.431373 before augmentation and 0.561798 after.
 - The 90-day window cannot show drift.
-- Phase 4 wrote 109 baseline alerts with SHAP and observable reason codes. Cases and dispositions stay empty until an investigator opens a case. The Streamlit dashboard remains Phase 5.
+- Phase 4 wrote 109 baseline alerts with SHAP and observable reason codes. Cases and dispositions stay empty until an investigator opens a case in the Phase 5 console or through the workflow API. The Coursera notebook remains Phase 6.

@@ -27,3 +27,7 @@ class TrainingError(SentinelError):
 
 class WorkflowError(SentinelError):
     """Raised when an investigation action breaks the case lifecycle."""
+
+
+class DashboardError(SentinelError):
+    """Raised when the operations console cannot load measured data."""

@@ -15,8 +15,13 @@ dependencies = [
     "SQLAlchemy>=2.0",
     "PyYAML>=6.0",
     "plotly>=6.0",
+    "streamlit>=1.68",
     "scikit-learn>=1.5",
     "shap>=0.47",
+    "matplotlib>=3.9",
+    "nbformat>=5.10",
+    "nbclient>=0.10",
+    "ipykernel>=6.29",
 ]
 
 [project.optional-dependencies]

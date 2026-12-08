@@ -455,3 +455,162 @@ Developer approved Phase 5 on 2026-12-08. Build the Streamlit operations console
 - Customer emails and phone numbers are not shown; structured logs omit note text.
 - Automated tests cover query integrity and workflow wiring; the suite passes.
 - Phase 6 notebook work is not started.
+
+## Phase 5 results
+
+`sentinel.dashboard` supplies measured queries, Plotly chart builders, and thin workflow wrappers. `dashboard/app.py` is the Streamlit console with five pages. Streamlit 1.68.0 was added to `requirements.txt` and `pyproject.toml`.
+
+```text
+ruff check src tests dashboard
+All checks passed!
+```
+
+```text
+pytest -q
+34 passed, 2 warnings in 8.47s
+```
+
+The warnings are Python 3.12's sqlite3 datetime adapter deprecation via SQLAlchemy on the queue and dashboard integration tests.
+
+### Acceptance status
+
+| Criterion | Status |
+|---|---|
+| Five Streamlit pages | Met |
+| Measured DB / report figures only | Met |
+| Investigation actions via workflow | Met |
+| Disposition requires rationale; no account restriction | Met |
+| Charts paired with tables; counts with rates | Met |
+| No emails or phones in console queries | Met |
+| Automated tests pass | Met |
+| Phase 6 not started | Met |
+
+### Limitations
+
+- The console needs a generated database and, for model performance and queue metadata, local `reports/model` artifacts.
+- Streamlit dark styling is CSS-overridden; contrast depends on that theme.
+- Note bodies are visible in the investigation workspace when present; application logs still omit note text.
+- The sqlite3 datetime adapter warning remains.
+
+### Outstanding
+
+Phase 6 has not been approved. Do not start the Coursera notebook until it is.
+
+### Recommended commit message
+
+```text
+Add the Streamlit operations console on measured Phase 4 data.
+
+Keep queries and case actions in sentinel.dashboard so the presentation layer does not own business rules.
+```
+
+## Phase 6 plan
+
+Developer approved Phase 6 on 2026-12-08 after Phase 5 review. Portfolio publication only. There is no later phase after this one.
+
+### Blockers checked
+
+- Phases 1–5 are complete: baseline book, EDA, models, alerts/cases, Streamlit console.
+- Measured artifacts exist locally (`data/processed/sentinel.db`, `reports/model/metrics.json`, `reports/model/queue.json`) and are documented in `docs/`.
+- `notebooks/` currently holds only `.gitkeep`. Jupyter is not yet a pinned dependency.
+- No Coursera notebook or short investigation/model evaluation report exists yet.
+
+### Plan
+
+1. Add Jupyter execution dependencies required for Phase 6.
+2. Author `notebooks/sentinel_coursera_portfolio.ipynb` covering exploratory analysis, the 2,000 augmentation rows, anomaly detection and classification, visualization, and findings.
+3. Execute the notebook so outputs contain measured results (no fabricated metrics; no customer emails/phones/names).
+4. Write a short investigation and model evaluation report under `docs/`.
+5. Add portfolio demonstration screenshots without PII.
+6. Update README, architecture notes, Cursor rules, and this log. Keep the existing test suite green.
+
+### Acceptance criteria
+
+- Executed Coursera notebook exists under `notebooks/` with non-empty outputs.
+- Notebook sections cover EDA, the 2,000 synthetic training examples, anomaly and supervised models, charts, and findings.
+- Figures and tables in the notebook and report match measured baseline artifacts (100,000 transactions, 500 confirmed fraud, 2,000 augmentation rows, validation-selected queue model, 109 alerts).
+- Short investigation and model evaluation report is present and distinguishes scores from dispositions.
+- Portfolio screenshots exist and contain no customer names, emails, phones, or note text.
+- Automated tests still pass; no Phase work beyond portfolio publication is started.
+
+## Phase 6 results
+
+Portfolio publication is complete.
+
+Deliverables:
+
+- `notebooks/sentinel_coursera_portfolio.ipynb` (executed, 14 cells, measured outputs)
+- `docs/investigation_model_evaluation_report.md`
+- `docs/screenshots/*.png` (aggregate KPI and chart images, no PII)
+- `scripts/build_phase6_portfolio.py`
+
+```text
+python scripts/build_phase6_portfolio.py
+{"notebook": "...\\notebooks\\sentinel_coursera_portfolio.ipynb", "cells": 14, "screenshots": [7 files]}
+```
+
+```text
+ruff check src tests dashboard
+All checks passed!
+```
+
+```text
+pytest -q
+36 passed, 2 warnings in 10.83s
+```
+
+The warnings remain the Python 3.12 sqlite3 datetime adapter deprecation via SQLAlchemy.
+
+### Acceptance status
+
+| Criterion | Status |
+|---|---|
+| Executed Coursera notebook with required sections | Met |
+| Measured EDA, augmentation, models, charts, findings | Met |
+| Figures match baseline artifacts (100k / 500 / 2k / 109) | Met |
+| Short investigation and model evaluation report | Met |
+| Screenshots without names, emails, phones, or note text | Met |
+| Existing suite remains green | Met |
+
+### Limitations
+
+- Notebook execution requires local baseline DB plus `reports/model` artifacts.
+- Demo screenshots are aggregate chart/KPI renders, not live Streamlit window captures.
+- Plotly interactive views remain in the notebook; PNG demos use matplotlib.
+
+### Outstanding
+
+None for the specified development phases. Do not push or publish unless asked.
+
+### Recommended commit message
+
+```text
+Publish the Coursera notebook, evaluation report, and demo screenshots.
+
+Load measured Phase 1–5 artifacts so the portfolio materials do not invent metrics or expose synthetic PII.
+```
+
+## Ethics and bias hardening (post-Phase 6)
+
+Reviewed code efficiency/readability, ethics, and proxy bias against the specification and Cursor rules.
+
+### Findings acted on
+
+1. **High — geography proxy in model inputs.** On the seed-42 baseline book, `geographic_inconsistency` fired on about 48% of confirmed-fraud rows and about 0.01% of legitimate rows. It remains available as investigator evidence and operational points, but it was removed from `MODEL_NUMERIC` / model pipelines. SHAP no longer attributes a geography model contribution.
+2. **Medium — forbidden proxy surface.** Forbidden feature columns now include city, state, region, and raw location fields in addition to segment and contact fields.
+3. **Medium — monitoring gap.** Added `sentinel.analysis.bias.audit_proxy_risk` to report mismatch rates by label and confirmed rates by region/segment without feeding those slices into models.
+4. **Low — readability/efficiency.** Window counts in feature history use `bisect` on ascending timestamps. Dashboard investigation view labels segment/region as non-model context.
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+40 passed, 2 warnings
+```
+
+### Follow-up
+
+Regenerate baseline `reports/model/metrics.json` and the alert queue after this feature-set change before quoting model-card tables as current measured results.

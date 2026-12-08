@@ -14,10 +14,10 @@ This repository is an educational simulation. It is not production banking softw
 | 2 | Exploratory analysis | Complete |
 | 3 | Features, models, augmentation | Complete |
 | 4 | Alerts, reason codes, cases | Complete |
-| 5 | Streamlit operations dashboard | Not started |
-| 6 | Coursera notebook and publication polish | Not started |
+| 5 | Streamlit operations dashboard | Complete |
+| 6 | Coursera notebook and publication polish | Complete |
 
-Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Phase 3 trains and compares models on point-in-time features. Phase 4 scores the held-out test fold, writes alerts and reason codes, and provides the case workflow. Measured results are in `docs/model_card.md` and `docs/investigation_workflow.md`. The queue does not assign dispositions.
+Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Phase 3 trains and compares models on point-in-time features. Phase 4 scores the held-out test fold, writes alerts and reason codes, and provides the case workflow. Phase 5 is the Streamlit operations console. Phase 6 publishes the executed Coursera notebook, evaluation report, and aggregate screenshots. Measured results are in `docs/model_card.md` and `docs/investigation_workflow.md`. The queue does not assign dispositions.
 
 ## Baseline book
 
@@ -106,9 +106,31 @@ python -m sentinel.risk.queue --profile baseline
 
 This scores the stratified test fold with the supervised model that won on validation. It writes open alerts, three score kinds, and reason codes, plus `reports/model/queue.json`. Alerts are gitignored with the database. The command does not open cases or set dispositions. Case transitions live in `sentinel.investigations.workflow` and are described in `docs/investigation_workflow.md`.
 
+## Operations console
+
+After the book, training, and alert queue exist:
+
+```powershell
+streamlit run dashboard/app.py
+```
+
+On Windows you can also double-click **Sentinel Operations Console** on the Desktop, or run `scripts\launch_sentinel_console.bat`. That launcher uses the project `.venv` and the shield icon in `docs/assets/sentinel.ico`.
+
+The console is an educational financial-crimes UI: executive overview, alert queue, investigation workspace, fraud analytics, and model performance. It reads measured SQLite and `reports/model` figures through `src/sentinel/dashboard`. Investigation actions call the Phase 4 workflow. It does not file SARs or restrict accounts. Emails and phone numbers are not shown.
+
+## Coursera notebook and portfolio materials
+
+After the baseline book, training, and alert queue exist:
+
+```powershell
+python scripts/build_phase6_portfolio.py
+```
+
+This refreshes the executed notebook `notebooks/sentinel_coursera_portfolio.ipynb` and the aggregate images under `docs/screenshots/`. The short investigation and model evaluation write-up is `docs/investigation_model_evaluation_report.md`. The notebook loads measured artifacts; it does not invent metrics.
+
 ## Layout
 
-`src/sentinel/data` generates the book. `src/sentinel/database` is the SQLite schema. `config/settings.yaml` holds the profiles. `docs/` holds the specification, data dictionary, typology notes, governance notes, and model card. `dashboard/app.py` refuses to launch until Phase 5.
+`src/sentinel/data` generates the book. `src/sentinel/database` is the SQLite schema. `src/sentinel/dashboard` supplies console queries and actions. `config/settings.yaml` holds the profiles. `docs/` holds the specification, data dictionary, typology notes, governance notes, model card, evaluation report, and screenshots. `dashboard/app.py` is the Streamlit presentation layer. `notebooks/sentinel_coursera_portfolio.ipynb` is the Coursera portfolio notebook.
 
 ## License
 

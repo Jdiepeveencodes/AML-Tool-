@@ -28,6 +28,7 @@ from sentinel.database.store import insert_frame
 from sentinel.exceptions import ConfigError, TrainingError
 from sentinel.features.point_in_time import (
     MODEL_CATEGORICAL,
+    MODEL_INPUT_COLUMNS,
     MODEL_NUMERIC,
     build_feature_frame,
 )
@@ -230,8 +231,7 @@ def _evaluate_partition(
         for name in MODEL_NAMES
     }
     x_train, y_train, _amounts, _ids = _slice(labeled, partition.train_ids)
-    extra_columns = list(MODEL_NUMERIC) + list(MODEL_CATEGORICAL)
-    extra = confirmed_features.loc[:, extra_columns].reset_index(drop=True)
+    extra = confirmed_features.loc[:, list(MODEL_INPUT_COLUMNS)].reset_index(drop=True)
     extra_y = np.ones(len(extra), dtype=int)
     x_aug = pd.concat([x_train, extra], ignore_index=True)
     y_aug = np.concatenate([y_train, extra_y])
@@ -373,8 +373,7 @@ def _slice(
     ids: tuple[int, ...],
 ) -> tuple[pd.DataFrame, np.ndarray, np.ndarray, np.ndarray]:
     ordered = labeled.loc[list(ids)]
-    columns = list(MODEL_NUMERIC) + list(MODEL_CATEGORICAL)
-    features = ordered.loc[:, columns].reset_index(drop=True)
+    features = ordered.loc[:, list(MODEL_INPUT_COLUMNS)].reset_index(drop=True)
     labels = ordered["is_confirmed_fraud"].to_numpy(dtype=int)
     amounts = ordered["amount_cents"].to_numpy(dtype=np.int64)
     id_array = np.asarray(list(ids), dtype=np.int64)

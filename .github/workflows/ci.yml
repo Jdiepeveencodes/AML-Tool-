@@ -15,6 +15,6 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests dashboard
       - name: Test
         run: pytest

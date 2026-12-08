@@ -5,9 +5,7 @@ alwaysApply: true
 
 # Dashboard design
 
-Specification section 12 controls the Phase 5 Streamlit application. Do not build those pages before that phase is approved. `dashboard/app.py` must keep refusing to launch until then.
-
-When the dashboard is approved, style it as an internal financial-crimes operations console: executive overview, alert queue, investigation workspace, fraud analytics, and model performance. Use a restrained enterprise visual design. The dashboard calls `src/sentinel`; it does not own business rules.
+Specification section 12 controls the Phase 5 Streamlit application. Phase 5 is approved. Style the console as an internal financial-crimes operations platform: executive overview, alert queue, investigation workspace, fraud analytics, and model performance. Use a restrained enterprise visual design. The dashboard calls `src/sentinel`; it does not own business rules.
 
 - Show transaction counts alongside rates.
 - Do not rely on color alone to convey risk, status, or disposition.
@@ -18,9 +16,10 @@ When the dashboard is approved, style it as an internal financial-crimes operati
 - Do not display customer names, emails, phone numbers, or note text in screenshots, logs, or sample fixtures committed to the repo.
 
 ```python
-# BAD: Phase 5 page added during an earlier phase
-st.metric("Fraud rate", f"{rate:.1%}")
+# BAD: fabricated metrics or business rules in presentation code
+st.metric("Fraud rate", "74.2%")
 
 # GOOD
-raise RuntimeError("The dashboard is Phase 5 and has not been approved.")
+snapshot = load_overview(settings)
+st.metric("Open alerts", f"{snapshot.open_alerts:,}")
 ```

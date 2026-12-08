@@ -32,7 +32,7 @@ Evidence points use a fixed policy, not a fit on labels:
 | Code | Points | Observable rule |
 |---|---:|---|
 | Unfamiliar device | 20 | `unfamiliar_device` is 1 |
-| Geographic inconsistency | 15 | `geographic_inconsistency` is 1 |
+| Geographic inconsistency | 15 | `geographic_inconsistency` is 1 (evidence only; not a model input) |
 | Unfamiliar counterparty | 15 | `new_counterparty` is 1 |
 | Recent profile change | 15 | `recent_profile_change` is 1 |
 | Amount deviation | 15 | `amount_deviation` is 1 |
@@ -43,7 +43,7 @@ The total is capped at 100. Priority bands, applied when a person opens a case, 
 
 ## Reason codes
 
-SHAP contributions use the logistic model against the transformed origin: numeric features at their training means, and categories turned off. A positive group sum is stored as `model_contribution`. A flag or threshold that is actually true is stored as `observable_evidence`, with a null contribution. The same code can appear twice, once for each source.
+SHAP contributions use the logistic model against the transformed origin: numeric features at their training means, and categories turned off. A positive group sum is stored as `model_contribution`. A flag or threshold that is actually true is stored as `observable_evidence`, with a null contribution. The same code can appear twice, once for each source. Geographic inconsistency has no SHAP group because it is excluded from model inputs; it can still appear as observable evidence.
 
 Baseline counts on the 109 alerts:
 
@@ -77,4 +77,4 @@ Escalation is available from triage, review, and a disposition. A closed or disp
 
 Opening a case links the alert, copies the customer and account references, and attaches transactions on that account at or before the alert timestamp. Linking another open alert on the same account extends that history to the linked alert's timestamp and adds its reason codes; already-attached transactions are not duplicated. Observable reasons become risk-indicator evidence. SHAP reasons become model-contribution evidence. The account status is not changed. Notes are stored on the case. The application log records the note id and omits the note text.
 
-The baseline queue does not call this workflow. The lifecycle is covered by `tests/integration/test_queue.py` on the test profile.
+The baseline queue does not call this workflow. The lifecycle is covered by `tests/integration/test_queue.py` on the test profile. The Phase 5 Streamlit console opens cases and applies transitions through `sentinel.dashboard.actions`, which wraps this module.

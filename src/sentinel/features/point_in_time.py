@@ -1,12 +1,15 @@
 """Build model features from information known at each transaction.
 
 Labels, raw customer identifiers, and contact fields are not features.
-Segment is omitted because the student and affluent labels can proxy for age
-and income. Amounts stay in integer cents until a model library casts them.
+Segment, city, state, region, and postal code are omitted from model inputs
+because they can proxy for protected or socioeconomic attributes. The
+home-state mismatch flag is kept as investigator-facing evidence only.
+Amounts stay in integer cents until a model library casts them.
 """
 
 from __future__ import annotations
 
+import bisect
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -31,7 +34,6 @@ MODEL_NUMERIC: tuple[str, ...] = (
     "hour",
     "dow",
     "unfamiliar_device",
-    "geographic_inconsistency",
     "amount_deviation",
     "recent_profile_change",
     "new_counterparty",
@@ -41,7 +43,14 @@ MODEL_CATEGORICAL: tuple[str, ...] = (
     "transaction_type",
     "transaction_direction",
 )
-FEATURE_COLUMNS: tuple[str, ...] = ("transaction_id", *MODEL_NUMERIC, *MODEL_CATEGORICAL)
+# Investigator-facing diagnostics. Not passed into model pipelines.
+DIAGNOSTIC_COLUMNS: tuple[str, ...] = ("geographic_inconsistency",)
+MODEL_INPUT_COLUMNS: tuple[str, ...] = (*MODEL_NUMERIC, *MODEL_CATEGORICAL)
+FEATURE_COLUMNS: tuple[str, ...] = (
+    "transaction_id",
+    *MODEL_INPUT_COLUMNS,
+    *DIAGNOSTIC_COLUMNS,
+)
 FORBIDDEN_FEATURE_COLUMNS = {
     "customer_id",
     "account_id",
@@ -50,7 +59,14 @@ FORBIDDEN_FEATURE_COLUMNS = {
     "phone",
     "street_address",
     "segment",
+    "city",
+    "state",
+    "region",
     "postal_code",
+    "location",
+    "location_city",
+    "location_state",
+    "location_region",
     "label_role",
     "is_confirmed_fraud",
     "fraud_typology",
@@ -184,7 +200,10 @@ def _mean_cents(values: list[int]) -> int:
 
 
 def _count_since(times: list[datetime], start: datetime) -> int:
-    return sum(moment >= start for moment in times)
+    """Count timestamps at or after ``start`` in an ascending list."""
+    if not times:
+        return 0
+    return len(times) - bisect.bisect_left(times, start)
 
 
 def _optional_int(value: object) -> int | None:

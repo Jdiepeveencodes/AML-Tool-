@@ -4,6 +4,12 @@ Faker==40.69.0
 SQLAlchemy==2.1.10
 PyYAML==6.0.4
 plotly==7.2.0
+streamlit==1.68.0
+matplotlib==3.10.8
+nbformat==5.10.4
+nbclient==0.10.2
+ipykernel==7.1.0
+nbconvert==7.16.6
 narwhals==2.31.0
 scikit-learn==1.9.1
 shap==0.54.1

@@ -9,6 +9,7 @@ Specification sections 8–10 control features, models, and explanations. Model 
 
 - A feature may use only information known at the transaction timestamp. Exclude future activity, investigation outcomes, fraud labels, and case dispositions from inputs.
 - Exclude raw customer identifiers and protected demographic attributes from predictive features.
+- Exclude segment, city, state, region, postal code, and raw location fields from model inputs. Keep `geographic_inconsistency` as investigator evidence only; do not train or score models on it.
 - Split the baseline book before adding synthetic augmentation. Fit preprocessing only on the training partition. Keep augmentation out of validation and test data.
 - Select alert thresholds on validation data. Compare models before and after augmentation on the same evaluation set.
 - Report accuracy, precision, recall, F1, ROC-AUC, PR-AUC or average precision, false-positive rate, the confusion matrix, precision at K, alert volume, and fraud value only from a run that actually happened.

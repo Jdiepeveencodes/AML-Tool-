@@ -7,22 +7,22 @@ alwaysApply: true
 
 Specification sections 17 and 18 control phases and the agent protocol.
 
-Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 4 is approved. Do not start Phase 5 until the developer explicitly approves it.
+Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 6 is approved. There is no later phase.
 
-At the start of an approved phase, inspect the repository, review the specification and these rules, name blockers, present a short plan, and define acceptance criteria.
+At the start of an approved phase, inspect the repository, review the specification and these rules, identify blockers, present a short plan, and define acceptance criteria.
 
-During the phase, work incrementally, run tests, preserve working behavior, and update `docs/development_log.md`.
+During implementation, work incrementally, run tests, preserve working behavior, and update the development log.
 
-At the end, report completed functionality, files, commands, actual test results, limitations, outstanding issues, acceptance status, and a recommended commit message.
+At the end of each phase, report completed functionality, files, commands, actual test results, limitations, outstanding issues, acceptance status, and a recommended commit message.
 
 - Do not commit generated datasets, SQLite files, or model binaries.
 - Do not push, publish, or deploy unless the developer asks.
 - Do not fabricate model metrics, test results, or investigation outcomes.
 
 ```python
-# BAD: silent Phase 5 work during an approved Phase 4 task
-render_operations_dashboard()
+# BAD: invent notebook metrics that were never measured
+st.write({"f1": 0.99})
 
-# GOOD: stop at the phase boundary
-raise RuntimeError("The dashboard is Phase 5 and has not been approved.")
+# GOOD: load the recorded metrics file or documented measured figures
+metrics = json.loads(Path("reports/model/metrics.json").read_text())
 ```

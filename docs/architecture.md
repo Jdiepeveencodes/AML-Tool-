@@ -1,6 +1,6 @@
 # Architecture
 
-Sentinel is a fictional retail-bank fraud simulation. Phase 1 builds the synthetic book, the relational store, and the checks that keep that book honest. Later phases add features, models, investigations, and a dashboard. Those packages exist so the layout is stable. They do not implement those phases.
+Sentinel is a fictional retail-bank fraud simulation. Phase 1 builds the synthetic book, the relational store, and the checks that keep that book honest. Later phases add features, models, investigations, and a dashboard.
 
 ## Runtime
 
@@ -43,8 +43,9 @@ World generation and transaction generation each construct their own NumPy gener
 | `sentinel.ml` | Splits, augmentation, model comparison, and metrics. Phase 3. |
 | `sentinel.risk` | Evidence points, SHAP contributions, and the alert queue. Phase 4. |
 | `sentinel.investigations` | Investigator case lifecycle. Phase 4. |
+| `sentinel.dashboard` | Measured console queries, chart builders, and workflow wrappers. Phase 5. |
 
-Presentation code is limited to `dashboard/app.py`, which refuses to launch. Business rules stay under `src/sentinel`.
+Presentation code lives in `dashboard/app.py` and calls `src/sentinel`. Business rules stay under `src/sentinel`.
 
 ## Relational model
 
@@ -96,4 +97,12 @@ Phase 1 does not train a model, score alerts, open cases, explain a prediction w
 
 ## What Phase 4 adds
 
-`sentinel.risk.queue` loads the validation-selected supervised model and the Isolation Forest from the same stage. It scores the stratified test fold, keeps rows at or above the validation threshold, and stores a classifier score, an anomaly score, and integer evidence points on each alert. SHAP groups become `model_contribution` reasons. Observable flags become `observable_evidence` reasons. `sentinel.investigations.workflow` opens cases, attaches transactions at or before the alert time, and moves a case through triage, review, escalation, disposition, close, and reopen. A disposition requires an investigator and a rationale. The dashboard remains Phase 5.
+`sentinel.risk.queue` loads the validation-selected supervised model and the Isolation Forest from the same stage. It scores the stratified test fold, keeps rows at or above the validation threshold, and stores a classifier score, an anomaly score, and integer evidence points on each alert. SHAP groups become `model_contribution` reasons. Observable flags become `observable_evidence` reasons. `sentinel.investigations.workflow` opens cases, attaches transactions at or before the alert time, and moves a case through triage, review, escalation, disposition, close, and reopen. A disposition requires an investigator and a rationale.
+
+## What Phase 5 adds
+
+`dashboard/app.py` is a Streamlit operations console. `sentinel.dashboard` loads overview KPIs, the alert queue, case workspaces, fraud analytics, and measured model metrics. Charts are Plotly figures paired with tables. Case actions go through the Phase 4 workflow wrappers. The console does not file SARs, restrict accounts, or invent metrics.
+
+## What Phase 6 adds
+
+`notebooks/sentinel_coursera_portfolio.ipynb` is the executed Coursera portfolio notebook. It covers exploratory analysis, the 2,000 augmentation rows, anomaly and supervised model comparison, visualization, queue findings, and limitations using measured baseline artifacts. `docs/investigation_model_evaluation_report.md` is the short investigation and model evaluation write-up. `docs/screenshots/` holds aggregate demonstration images without customer names, emails, phones, or note text. `scripts/build_phase6_portfolio.py` rebuilds the notebook outputs and screenshots.

@@ -26,7 +26,15 @@ The repository must not contain real customer data, employer procedures, or live
 
 ## Geographic and demographic proxy bias
 
-City, state, and region exist so later maps can show where activity occurred. They are also proxies. A model that uses home region, merchant state, or segment can disadvantage customers because of where they live or how the simulator spends, not because of fraud. Age, sex, race, ethnicity, religion, and national origin are not collected. Elder financial exploitation is tagged from a phone-change and new-payee scenario, not from an age field. Phase 3 features must not add those attributes back through proxies without saying so in the model card.
+City, state, and region exist so later maps can show where activity occurred. They are also proxies. A model that uses home region, merchant state, or segment can disadvantage customers because of where they live or how the simulator spends, not because of fraud. Age, sex, race, ethnicity, religion, and national origin are not collected. Elder financial exploitation is tagged from a phone-change and new-payee scenario, not from an age field.
+
+Controls in the current feature matrix:
+
+- Segment, city, state, region, postal code, and raw location fields are forbidden model inputs.
+- `geographic_inconsistency` (transaction state ≠ home state) is retained as investigator-facing evidence and operational points only. It is **not** a classifier or anomaly-model input, because on the seed-42 baseline book it fires on about 48% of confirmed-fraud rows and about 0.01% of legitimate rows and would otherwise act as a near-label geography proxy.
+- `sentinel.analysis.bias.audit_proxy_risk` reports home-state mismatch rates by label and confirmed-fraud base rates by region and segment for monitoring. Those slices are not training features.
+
+False-positive cost and human disposition remain mandatory before any adverse reading of an alert.
 
 ## Model drift
 

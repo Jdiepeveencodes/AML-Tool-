@@ -1,0 +1,50 @@
+"""Phase 6 portfolio notebook and demonstration artifacts."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+NOTEBOOK = ROOT / "notebooks" / "sentinel_coursera_portfolio.ipynb"
+REPORT = ROOT / "docs" / "investigation_model_evaluation_report.md"
+SCREEN_DIR = ROOT / "docs" / "screenshots"
+
+
+def test_coursera_notebook_is_executed_with_required_sections() -> None:
+    assert NOTEBOOK.is_file()
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    sources = [
+        "".join(cell.get("source", []))
+        for cell in notebook["cells"]
+    ]
+    joined = "\n".join(sources)
+    assert "Exploratory analysis" in joined
+    assert "2,000" in joined or "2000" in joined
+    assert "Anomaly detection and classification" in joined
+    assert "Visualization" in joined
+    assert "Findings" in joined
+    code_cells = [cell for cell in notebook["cells"] if cell.get("cell_type") == "code"]
+    outputs = [cell.get("outputs", []) for cell in code_cells]
+    assert any(block for block in outputs)
+    blob = NOTEBOOK.read_text(encoding="utf-8")
+    assert "100000" in blob or "100,000" in blob
+    assert "109" in blob
+    assert not re.search(r"@sentinel-community\.test", blob)
+    assert "555-010" not in blob
+
+
+def test_evaluation_report_and_screenshots_avoid_pii() -> None:
+    assert REPORT.is_file()
+    report = REPORT.read_text(encoding="utf-8")
+    assert "100,000" in report
+    assert "2,000" in report
+    assert "109" in report
+    assert "logistic regression" in report.lower()
+    assert "disposition" in report.lower()
+    assert "@sentinel-community.test" not in report
+    screens = sorted(SCREEN_DIR.glob("*.png"))
+    assert len(screens) >= 5
+    for path in screens:
+        assert path.stat().st_size > 1_000

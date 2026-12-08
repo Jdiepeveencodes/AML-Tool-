@@ -29,11 +29,7 @@ from sentinel.database.models import Alert, AlertReason, AlertScore, AuditEvent,
 from sentinel.database.session import create_schema, make_engine
 from sentinel.database.store import insert_frame
 from sentinel.exceptions import ConfigError, TrainingError
-from sentinel.features.point_in_time import (
-    MODEL_CATEGORICAL,
-    MODEL_NUMERIC,
-    build_feature_frame,
-)
+from sentinel.features.point_in_time import MODEL_INPUT_COLUMNS, build_feature_frame
 from sentinel.logging_config import configure_logging, log_event
 from sentinel.ml.splits import stratified_partition
 from sentinel.ml.train import _binary_frame, load_modeling_frames
@@ -75,33 +71,35 @@ def build_alert_queue(settings: Settings, report_dir: Path) -> dict[str, object]
     if partition.overlap_count() != 0:
         raise TrainingError("The alert split overlaps itself.")
     labeled = binary.set_index("transaction_id")
-    columns = list(MODEL_NUMERIC) + list(MODEL_CATEGORICAL)
-    test = labeled.loc[list(partition.test_ids), columns]
+    model_columns = list(MODEL_INPUT_COLUMNS)
+    test_model = labeled.loc[list(partition.test_ids), model_columns]
     class_index = list(classifier.named_steps["model"].classes_).index(1)
     classifier_scores = pd.Series(
-        classifier.predict_proba(test)[:, class_index],
-        index=test.index,
+        classifier.predict_proba(test_model)[:, class_index],
+        index=test_model.index,
         dtype=float,
     )
-    selected = test.loc[classifier_scores >= choice.threshold]
-    selected_scores = classifier_scores.loc[selected.index]
-    if selected.empty:
+    selected_model = test_model.loc[classifier_scores >= choice.threshold]
+    selected_scores = classifier_scores.loc[selected_model.index]
+    # Full rows keep investigator diagnostics that are not model inputs.
+    selected_full = labeled.loc[selected_model.index]
+    if selected_model.empty:
         anomaly_scores = pd.Series(dtype=float)
         contributions: list[list[dict[str, object]]] = []
     else:
         anomaly_scores = pd.Series(
-            -anomaly_model.decision_function(selected),
-            index=selected.index,
+            -anomaly_model.decision_function(selected_model),
+            index=selected_model.index,
             dtype=float,
         )
-        contributions = explain_frame(classifier, selected)
+        contributions = explain_frame(classifier, selected_model)
     accounts = frames["transactions"].set_index("transaction_id")["account_id"]
     suspected_ids = set(
         frames["labels"]
         .loc[frames["labels"]["label_role"] == LABEL_SUSPECTED, "transaction_id"]
         .astype(int)
     )
-    alerted_ids = [int(value) for value in selected.index]
+    alerted_ids = [int(value) for value in selected_model.index]
     if suspected_ids.intersection(alerted_ids):
         raise TrainingError("Suspected-activity rows entered the stratified test queue.")
     engine = make_engine(settings.database_path)
@@ -122,7 +120,7 @@ def build_alert_queue(settings: Settings, report_dir: Path) -> dict[str, object]
         )
         payload = _alert_frames(
             alerted_ids,
-            selected,
+            selected_full,
             selected_scores,
             anomaly_scores,
             contributions,
@@ -150,7 +148,7 @@ def build_alert_queue(settings: Settings, report_dir: Path) -> dict[str, object]
             "threshold": choice.threshold,
             "threshold_selected_on": "validation",
             "validation_f1": choice.validation_f1,
-            "test_rows": int(len(test)),
+            "test_rows": int(len(test_model)),
             "alert_count": len(alerted_ids),
             "cases_created": 0,
             "dispositions_created": 0,
@@ -181,7 +179,7 @@ def build_alert_queue(settings: Settings, report_dir: Path) -> dict[str, object]
         model_name=choice.name,
         model_stage=choice.stage,
         profile=settings.profile.name,
-        test_rows=int(len(test)),
+        test_rows=int(len(test_model)),
     )
     return summary
 

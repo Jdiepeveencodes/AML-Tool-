@@ -147,7 +147,7 @@ One row per score kind. `score_kind` is `classifier_score`, `anomaly_score`, or 
 
 ## alert_reasons
 
-`reason_code` is one of `unfamiliar_device`, `amount_deviation`, `unusual_frequency`, `unfamiliar_counterparty`, `geographic_inconsistency`, `recent_profile_change`, or `amount_relative_to_balance`. `source` is `observable_evidence` or `model_contribution`. `contribution` is the SHAP sum for a model contribution and null for observable evidence. A reason is not an investigator conclusion.
+`reason_code` is one of `unfamiliar_device`, `amount_deviation`, `unusual_frequency`, `unfamiliar_counterparty`, `geographic_inconsistency`, `recent_profile_change`, or `amount_relative_to_balance`. `source` is `observable_evidence` or `model_contribution`. `contribution` is the SHAP sum for a model contribution and null for observable evidence. A reason is not an investigator conclusion. `geographic_inconsistency` is observable evidence only; it is not a model input, so it does not receive a SHAP contribution.
 
 ## cases
 

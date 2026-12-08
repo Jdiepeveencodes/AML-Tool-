@@ -25,7 +25,7 @@ from sentinel.data.constants import (
     REASON_UNUSUAL_FREQUENCY,
 )
 from sentinel.exceptions import TrainingError
-from sentinel.features.point_in_time import MODEL_CATEGORICAL, MODEL_NUMERIC
+from sentinel.features.point_in_time import MODEL_INPUT_COLUMNS
 
 REASON_FEATURES: dict[str, frozenset[str]] = {
     REASON_UNFAMILIAR_DEVICE: frozenset({"unfamiliar_device"}),
@@ -34,7 +34,9 @@ REASON_FEATURES: dict[str, frozenset[str]] = {
     ),
     REASON_UNUSUAL_FREQUENCY: frozenset({"count_prior_1d", "count_prior_7d"}),
     REASON_UNFAMILIAR_COUNTERPARTY: frozenset({"new_counterparty"}),
-    REASON_GEOGRAPHY: frozenset({"geographic_inconsistency"}),
+    # Geography stays investigator-facing only. It is not a model input, so
+    # there is no SHAP group for home-state mismatch.
+    REASON_GEOGRAPHY: frozenset(),
     REASON_PROFILE_CHANGE: frozenset({"recent_profile_change"}),
     REASON_AMOUNT_TO_BALANCE: frozenset({"amount_to_balance_bp", "balance_before_cents"}),
 }
@@ -115,7 +117,7 @@ def _raw_feature_name(transformed_name: str) -> str:
     if "__" not in transformed_name:
         return transformed_name
     _prefix, rest = transformed_name.split("__", 1)
-    for column in (*MODEL_NUMERIC, *MODEL_CATEGORICAL):
+    for column in MODEL_INPUT_COLUMNS:
         if rest == column or rest.startswith(column + "_"):
             return column
     return rest

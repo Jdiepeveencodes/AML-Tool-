@@ -6,7 +6,11 @@ import numpy as np
 import pandas as pd
 
 from sentinel.exceptions import WorkflowError
-from sentinel.features.point_in_time import MODEL_NUMERIC
+from sentinel.features.point_in_time import (
+    DIAGNOSTIC_COLUMNS,
+    MODEL_INPUT_COLUMNS,
+    MODEL_NUMERIC,
+)
 from sentinel.investigations.workflow import validate_transition
 from sentinel.ml.train import _fit_pipeline
 from sentinel.risk.explain import explain_frame
@@ -15,7 +19,7 @@ from sentinel.risk.select import choose_alert_model
 
 
 def test_operational_points_are_not_a_classifier_score() -> None:
-    quiet = {column: 0 for column in MODEL_NUMERIC}
+    quiet = {column: 0 for column in (*MODEL_INPUT_COLUMNS, *DIAGNOSTIC_COLUMNS)}
     assert operational_risk_points(quiet) == 0
     assert priority_band(0) == "low"
     flagged = dict(quiet)
@@ -34,6 +38,8 @@ def test_operational_points_are_not_a_classifier_score() -> None:
     assert operational_risk_points(flagged) == 100
     assert priority_band(100) == "high"
     assert priority_band(30) == "medium"
+    assert "geographic_inconsistency" not in MODEL_NUMERIC
+    assert "geographic_inconsistency" in DIAGNOSTIC_COLUMNS
 
 
 def test_alert_model_uses_validation_and_ignores_a_higher_test_f1() -> None:
