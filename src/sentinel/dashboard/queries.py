@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -40,6 +41,9 @@ class OverviewSnapshot:
     confirmed_share_percent: str
     daily_activity: pd.DataFrame
     priority_alerts: pd.DataFrame
+    model_name: str | None
+    model_stage: str | None
+    threshold: float | None
 
 
 @dataclass(frozen=True)
@@ -48,6 +52,7 @@ class AlertQueueSnapshot:
 
     alerts: pd.DataFrame
     reason_counts: pd.DataFrame
+    alert_reasons: pd.DataFrame
     score_notes: dict[str, str]
     model_name: str | None
     model_stage: str | None
@@ -65,6 +70,8 @@ class CaseWorkspaceSnapshot:
     notes: pd.DataFrame
     audit: pd.DataFrame
     open_alerts_on_account: pd.DataFrame
+    scores: pd.DataFrame
+    reasons: pd.DataFrame
 
 
 @dataclass(frozen=True)
@@ -74,6 +81,7 @@ class FraudAnalyticsSnapshot:
     channels: pd.DataFrame
     typologies: pd.DataFrame
     hour_weekday: pd.DataFrame
+    daily_activity: pd.DataFrame
     label_counts: dict[str, int]
 
 
@@ -88,12 +96,13 @@ class ModelPerformanceSnapshot:
     queue_summary: dict[str, object]
 
 
-def load_overview(settings: Settings) -> OverviewSnapshot:
+def load_overview(settings: Settings, report_dir: Path | None = None) -> OverviewSnapshot:
     """Return overview KPIs and the priority alert list."""
     engine = _engine(settings.database_path)
     try:
         with engine.connect() as connection:
             labels = _label_counts(connection)
+            tx_count = _scalar_int(connection, "SELECT COUNT(*) FROM transactions")
             open_alerts = _scalar_int(
                 connection, "SELECT COUNT(*) FROM alerts WHERE status = 'open'"
             )
@@ -110,17 +119,13 @@ def load_overview(settings: Settings) -> OverviewSnapshot:
                 text(
                     """
                     SELECT date(t.timestamp) AS day,
-                           COUNT(*) AS transactions,
-                           SUM(CASE WHEN fl.label_role = :confirmed THEN 1 ELSE 0 END)
-                             AS confirmed_fraud
+                           COUNT(*) AS transactions
                     FROM transactions t
-                    JOIN fraud_labels fl ON fl.transaction_id = t.transaction_id
                     GROUP BY date(t.timestamp)
                     ORDER BY day
                     """
                 ),
                 connection,
-                params={"confirmed": LABEL_CONFIRMED},
             )
             priority = pd.read_sql(
                 text(
@@ -156,8 +161,9 @@ def load_overview(settings: Settings) -> OverviewSnapshot:
         ]
     binary = labels[LABEL_LEGITIMATE] + labels[LABEL_CONFIRMED]
     share = _percent(labels[LABEL_CONFIRMED], binary)
+    queue = _queue_report(settings, report_dir)
     return OverviewSnapshot(
-        transaction_count=sum(labels.values()),
+        transaction_count=tx_count,
         confirmed_fraud=labels[LABEL_CONFIRMED],
         suspected_activity=labels[LABEL_SUSPECTED],
         open_alerts=open_alerts,
@@ -166,6 +172,9 @@ def load_overview(settings: Settings) -> OverviewSnapshot:
         confirmed_share_percent=share,
         daily_activity=daily,
         priority_alerts=priority,
+        model_name=_optional_str(queue.get("model_name")),
+        model_stage=_optional_str(queue.get("model_stage")),
+        threshold=_optional_float(queue.get("threshold")),
     )
 
 
@@ -217,6 +226,16 @@ def load_alert_queue(settings: Settings, report_dir: Path | None = None) -> Aler
                 ),
                 connection,
             )
+            alert_reasons = pd.read_sql(
+                text(
+                    """
+                    SELECT alert_id, reason_code, source, contribution
+                    FROM alert_reasons
+                    ORDER BY alert_id, source, reason_code
+                    """
+                ),
+                connection,
+            )
     finally:
         engine.dispose()
     if not alerts.empty:
@@ -230,6 +249,7 @@ def load_alert_queue(settings: Settings, report_dir: Path | None = None) -> Aler
     return AlertQueueSnapshot(
         alerts=alerts,
         reason_counts=reasons,
+        alert_reasons=alert_reasons,
         score_notes={str(key): str(value) for key, value in score_notes.items()},
         model_name=_optional_str(queue.get("model_name")),
         model_stage=_optional_str(queue.get("model_stage")),
@@ -343,6 +363,32 @@ def load_case_workspace(settings: Settings, case_id: int) -> CaseWorkspaceSnapsh
                 connection,
                 params={"account_id": account_id},
             )
+            scores = pd.read_sql(
+                text(
+                    """
+                    SELECT s.alert_id, s.score_kind, s.score_value
+                    FROM alert_scores s
+                    JOIN alerts a ON a.alert_id = s.alert_id
+                    WHERE a.case_id = :case_id
+                    ORDER BY s.alert_id, s.score_kind
+                    """
+                ),
+                connection,
+                params={"case_id": case_id},
+            )
+            reasons = pd.read_sql(
+                text(
+                    """
+                    SELECT r.alert_id, r.reason_code, r.source, r.contribution
+                    FROM alert_reasons r
+                    JOIN alerts a ON a.alert_id = r.alert_id
+                    WHERE a.case_id = :case_id
+                    ORDER BY r.alert_id, r.source, r.reason_code
+                    """
+                ),
+                connection,
+                params={"case_id": case_id},
+            )
     finally:
         engine.dispose()
     return CaseWorkspaceSnapshot(
@@ -353,7 +399,82 @@ def load_case_workspace(settings: Settings, case_id: int) -> CaseWorkspaceSnapsh
         notes=notes,
         audit=audit,
         open_alerts_on_account=open_alerts,
+        scores=scores,
+        reasons=reasons,
     )
+
+
+def filter_alert_frame(
+    frame: pd.DataFrame,
+    *,
+    statuses: list[str] | None = None,
+    channels: list[str] | None = None,
+    min_points: int = 0,
+    priorities: list[str] | None = None,
+    transaction_types: list[str] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> pd.DataFrame:
+    """Return alerts matching investigator filters.
+
+    An empty allow-list matches no rows. ``None`` leaves that dimension
+    unconstrained. Date bounds are inclusive calendar days on ``timestamp``.
+    """
+    if frame.empty:
+        return frame
+    selected = frame
+    if statuses is not None:
+        selected = selected[selected["status"].isin(statuses)]
+    if channels is not None:
+        selected = selected[selected["channel"].isin(channels)]
+    if "operational_risk_score" in selected.columns:
+        selected = selected[selected["operational_risk_score"] >= int(min_points)]
+    if priorities is not None and "priority" in selected.columns:
+        selected = selected[selected["priority"].isin(priorities)]
+    if transaction_types is not None and "transaction_type" in selected.columns:
+        selected = selected[selected["transaction_type"].isin(transaction_types)]
+    if (start_date is not None or end_date is not None) and "timestamp" in selected.columns:
+        stamps = pd.to_datetime(selected["timestamp"], errors="coerce")
+        day = stamps.dt.date
+        mask = pd.Series(True, index=selected.index)
+        if start_date is not None:
+            mask &= day >= start_date
+        if end_date is not None:
+            mask &= day <= end_date
+        selected = selected[mask]
+    return selected.reset_index(drop=True)
+
+
+def coerce_id_choice(options: list[int], stored: object) -> int:
+    """Return ``stored`` when it is still in ``options``, else the first option.
+
+    Used to keep keyed picklists aligned with a filtered identifier list.
+    """
+    if not options:
+        raise DashboardError("No identifiers are available for the current selection.")
+    normalized = [int(item) for item in options]
+    try:
+        if stored is None or stored == "":
+            value = None
+        else:
+            value = int(stored)
+    except (TypeError, ValueError):
+        value = None
+    if value in normalized:
+        return value
+    return normalized[0]
+
+
+def score_for_alert(scores: pd.DataFrame, alert_id: int, kind: str) -> float | None:
+    """Return one score for a linked alert, or None when that kind is absent."""
+    if scores.empty:
+        return None
+    rows = scores[
+        (scores["alert_id"] == int(alert_id)) & (scores["score_kind"] == kind)
+    ]
+    if rows.empty:
+        return None
+    return float(rows.iloc[0]["score_value"])
 
 
 def list_cases(settings: Settings) -> pd.DataFrame:
@@ -374,6 +495,31 @@ def list_cases(settings: Settings) -> pd.DataFrame:
             )
     finally:
         engine.dispose()
+    return frame
+
+
+def lookup_alert(settings: Settings, alert_id: int) -> pd.DataFrame:
+    """Return one alert's status and linked case, if any."""
+    if alert_id < 1:
+        raise DashboardError("alert_id must be a positive integer.")
+    engine = _engine(settings.database_path)
+    try:
+        with engine.connect() as connection:
+            frame = pd.read_sql(
+                text(
+                    """
+                    SELECT alert_id, status, case_id
+                    FROM alerts
+                    WHERE alert_id = :alert_id
+                    """
+                ),
+                connection,
+                params={"alert_id": alert_id},
+            )
+    finally:
+        engine.dispose()
+    if frame.empty:
+        raise DashboardError(f"Alert {alert_id} does not exist.")
     return frame
 
 
@@ -433,6 +579,22 @@ def load_fraud_analytics(settings: Settings) -> FraudAnalyticsSnapshot:
                 ),
                 connection,
             )
+            daily = pd.read_sql(
+                text(
+                    """
+                    SELECT date(t.timestamp) AS day,
+                           COUNT(*) AS transactions,
+                           SUM(CASE WHEN fl.label_role = :confirmed THEN 1 ELSE 0 END)
+                             AS confirmed_fraud
+                    FROM transactions t
+                    JOIN fraud_labels fl ON fl.transaction_id = t.transaction_id
+                    GROUP BY date(t.timestamp)
+                    ORDER BY day
+                    """
+                ),
+                connection,
+                params={"confirmed": LABEL_CONFIRMED},
+            )
     finally:
         engine.dispose()
     channels = channels.copy()
@@ -449,6 +611,7 @@ def load_fraud_analytics(settings: Settings) -> FraudAnalyticsSnapshot:
         channels=channels,
         typologies=typologies,
         hour_weekday=heat,
+        daily_activity=daily,
         label_counts=labels,
     )
 
@@ -462,7 +625,8 @@ def load_model_performance(
     metrics_path = root / "metrics.json"
     if not metrics_path.is_file():
         raise DashboardError(
-            f"No metrics file at {metrics_path}. Train models before opening model performance."
+            "No measured metrics file was found. "
+            "Train models before opening model performance."
         )
     report = json.loads(metrics_path.read_text(encoding="utf-8"))
     stratified = report.get("stratified")
@@ -513,8 +677,7 @@ def load_model_performance(
 def _engine(database_path: Path) -> Engine:
     if not database_path.is_file():
         raise DashboardError(
-            f"Database not found at {database_path}. "
-            "Generate the book before launching the console."
+            "The synthetic book is missing. Generate it before launching the console."
         )
     return make_engine(database_path)
 

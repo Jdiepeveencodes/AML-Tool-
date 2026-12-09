@@ -614,3 +614,337 @@ pytest -q
 ### Follow-up
 
 Regenerate baseline `reports/model/metrics.json` and the alert queue after this feature-set change before quoting model-card tables as current measured results.
+
+## Phase 6A.1 — UI/UX audit (no implementation)
+
+Developer approved Stage 6A.1 only on 2026-12-08: inspect the live Streamlit console, write `docs/ui_ux_audit.md`, and stop for approval before shell or investigation UX work.
+
+Inspected `dashboard/app.py`, `src/sentinel/dashboard/`, `scripts/launch_sentinel_console.bat`, and every live page at `http://127.0.0.1:8501/` against the baseline book. Captured screenshots under `docs/screenshots/ui_audit/`. Did not change presentation code, navigation, queries, or the launcher.
+
+Highest-priority findings: confirmed-fraud labels on the overview landing page; no click-through from alerts to the workspace; investigation header omits trigger amount and model rationale; untokenized CSS plus Streamlit Deploy chrome; snake_case tables. Extra briefing pages (Transactions, Customer intelligence, Risk assessment, Audit log, Reports, Settings) do not exist and must not be stubbed.
+
+Next: wait for approval of the 6A.2–6A.5 plan in `docs/ui_ux_audit.md`.
+
+## Stage 6A.1 follow-up — table layout and alert links
+
+Developer asked to fix offset tables and make `alert_id` open an investigation, while keeping the Alert Queue picklist.
+
+- Overview and queue tables sit in equal-height bordered cards; the 90-day daily count table moved under an expander so it no longer hangs beside the priority queue.
+- Column labels, currency, and timestamps are formatted in `src/sentinel/dashboard/tables.py`.
+- Alert ID cells are same-tab hyperlinks (`?open_alert=`) that open or resume the case and switch to the investigation workspace. The Alert id picklist remains.
+- Tests: `pytest -q` → 44 passed.
+
+## Stage 6A.2 — Application shell
+
+Developer recapped stages 6A.1–6A.5 after the audit. Implemented the shell only: native Streamlit theme tokens, grouped five-page navigation, branding, and shared Plotly/format helpers. Did not add placeholder pages. Queue filters, workspace query, and moving confirmed-fraud off Overview remain 6A.3–6A.4.
+
+- `.streamlit/config.toml`: dark tokens, Inter, compact padding, `client.toolbarMode = "minimal"`.
+- `src/sentinel/dashboard/theme.py`: token map, asset paths, Plotly layout helper.
+- Sidebar: `st.logo`, Financial crime intelligence caption, environment chip, investigator id.
+- Navigation: Workspace (overview, alert queue, investigations) and Intelligence (fraud analytics, model performance) via `st.navigation`.
+- Tests: `ruff check src tests dashboard` passed. `pytest -q` → 46 passed.
+
+## Stage 6A.3 — Investigation experience
+
+Developer approved Stage 6A.3 on 2026-12-08. Queue filters, selected-alert preview, workspace scores/reasons, note drafts, confirmed transitions, and human-readable audit landed. Did not add placeholder pages, a full-book explorer, or device/account-event panels. Confirmed-fraud series stay on Overview until 6A.4.
+
+- Queue: status, channel, and evidence-point filters kept; priority, transaction type, date range, and Clear filters added with session-persistent keys. Alert ID links and the Alert id picklist remain. Selected-alert preview shows amount, scores, and reason sources.
+- Workspace query: `load_case_workspace` now returns linked-alert `scores` and `reasons` without emails, phones, or `fraud_labels`.
+- Workspace header: linked alert, amount, channel, time, evidence points, classifier/anomaly scores, and observable vs model reasons. Tabs are Evidence, History, Notes & disposition, and Audit.
+- Notes use a per-case draft key. Apply transition opens a confirmation dialog. Audit summaries omit rationale and note text.
+- Tests: `ruff check src tests dashboard` passed. `pytest -q` → 52 passed.
+
+## Stage 6A.3 independent review — 2026-12-08
+
+Independent review of Stage 6A.3 (investigation experience) against `docs/project_specification.md` §§11–12, 14, 17–18, persistent Cursor rules, and the 6A.3 acceptance list in `docs/ui_ux_audit.md` §10. Did not start Stage 6A.4.
+
+Files inspected (this stage and its tests): `dashboard/app.py`, `src/sentinel/dashboard/queries.py`, `src/sentinel/dashboard/tables.py`, `src/sentinel/dashboard/__init__.py`, `src/sentinel/dashboard/actions.py`, `tests/unit/test_dashboard_filters.py`, `tests/unit/test_dashboard_tables.py`, `tests/integration/test_dashboard.py`, plus workflow and data-dictionary checks for scores/reasons.
+
+### Findings corrected in this review
+
+| Severity | Finding | Action |
+|---|---|---|
+| High | Persisted Alert id could remain selected after filters dropped it, so Open investigation could act on an alert that is not in the filtered open set. | `coerce_id_choice` clamps the picklist before render; the Open callback reads session state against the current open-id list. |
+| High | Workspace score/reason tests did not bind rows to the opened alert; queue tests did not forbid `label_role` or contact columns. | Integration assertions now require scores/reasons for that `alert_id` only, and forbid `label_role` / email / phone / full_name on the queue frame. |
+
+### Unresolved findings (not corrected; outside 6A.3 or below High)
+
+| Severity | Finding |
+|---|---|
+| High | Stored `alert_reasons` still list `geographic_inconsistency` as `model_contribution`. Spec and ethics rules treat geography as observable evidence only. This is a stale queue artifact; regenerating the Phase 4 queue is a data step, not a 6A.3 presentation filter. |
+| Medium | Overview still shows confirmed-fraud counts and a dual-axis confirmed series. Explicitly reserved for 6A.4. |
+| Medium | Reason-code chart/table on the queue is book-wide, not constrained by the filtered frame. |
+| Medium | Case `created_at` / `updated_at` are loaded but not shown in the workspace header (they remain on the case row and in audit). |
+| Medium | No Streamlit AppTest coverage of widget interaction; persistence and confirm-dialog presence are source assertions plus live inspection. |
+| Low | `dashboard/app.py` still owns a large amount of layout code; unused `customer_state` is selected in the workspace query. |
+| Low | Device and account-event timelines remain absent (deferred by audit default). |
+
+No Critical defects. Ledger money remains integer cents; dollar conversion is display-only. Workspace SQL does not join `fraud_labels` or select emails/phones. Lifecycle writes still go through `sentinel.investigations.workflow`. Blank rationale still fails. No SAR filing or account restriction.
+
+### Acceptance criteria (6A.3)
+
+| Criterion | Status |
+|---|---|
+| Keep status, channel, evidence-point filters; add priority, type, date, clear-all, stable keys | Met |
+| Selected-alert preview (amount, scores, reasons); picklist and Alert ID open-and-navigate | Met |
+| Workspace header: linked alert, amount, channel, time, scores, reasons | Met |
+| Observable vs model vs notes vs (not shown) ground truth | Met |
+| Notes draft key; confirm Apply transition | Met |
+| Query loads linked-alert scores and reasons | Met |
+| Filters constrain the frame; open case calls workflow; blank rationale fails; emails/phones absent | Met |
+| No placeholder nav pages; no full-book explorer | Met |
+| Confirmed-fraud off Overview | Not in 6A.3 (6A.4) |
+
+### Tests (after High corrections)
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+55 passed, 2 warnings in 12.47s
+```
+
+Reproducibility: the dashboard path is deterministic SQL plus display helpers. The integration test still rebuilds the seeded test book (500 transactions, 24 confirmed, 16 suspected) and asserts those counts.
+
+### Recommendation
+
+**GO** for Stage 6A.4 after explicit developer approval. Do not start 6A.4 until that approval. Remaining High item is queue regeneration for geography-as-model-contribution, not a 6A.3 presentation defect.
+
+Recommended commit message: `Harden 6A.3 queue selection and bind workspace scores to the opened alert`.
+
+## Stage 6A.4 — Analytical experience — 2026-12-08
+
+Approved by the developer (`Approve next steps`). Did not start Stage 6A.5. Did not regenerate the Phase 4 alert queue.
+
+### Completed functionality
+
+- Overview daily SQL no longer joins `fraud_labels`. `transaction_count` is `COUNT(*) FROM transactions` (corrected in the 6A.4 review; it previously summed `fraud_labels`). The snapshot still returns measured `confirmed_fraud` / `suspected_activity` counts for tests, but the page shows operational KPIs only (transactions, open alerts, open investigations, alerted value) plus the queue model/stage/threshold.
+- Overview chart is `daily_volume_figure` (transactions only). Caption states ground-truth labels are not shown.
+- Fraud analytics is the ground-truth surface: labeled simulated `fraud_labels`, dual-axis `daily_confirmed_figure`, channel/typology charts with humanized labels, heatmap as book activity not fraud.
+- Model performance: readable headers, `mark_queue_model` flags the selected row, bar colors emphasize the queue model, metrics still come only from `metrics.json`.
+- Phase 6 notebook generator `_VIZ` now emits volume vs confirmed figures separately. `daily_activity_figure` remains a dispatcher for older notebook cells.
+
+### Files
+
+- `src/sentinel/dashboard/queries.py`
+- `src/sentinel/dashboard/charts.py`
+- `src/sentinel/dashboard/tables.py`
+- `dashboard/app.py`
+- `scripts/build_phase6_portfolio.py`
+- `tests/integration/test_dashboard.py`
+- `tests/unit/test_dashboard_tables.py`
+- `tests/unit/test_dashboard_charts.py`
+- `docs/ui_ux_audit.md`
+
+### Acceptance criteria (6A.4)
+
+| Criterion | Status |
+|---|---|
+| Overview without pre-investigation confirmed-fraud series | Met |
+| Overview snapshot still returns measured counts | Met |
+| Analytics labeled simulated ground truth; restyled charts | Met |
+| Analytics still joins `fraud_labels` only on that page | Met |
+| Model page: readable headers, selected-model emphasis, `metrics.json` only | Met |
+| Model table still reads `metrics.json` | Met |
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+58 passed, 2 warnings in 9.87s
+```
+
+Geography-as-model-contribution remains a stale Phase 4 queue artifact, not a 6A.4 presentation defect.
+
+Recommended commit message: `Keep confirmed-fraud series off Overview and label analytics as simulated ground truth`.
+
+## Stage 6A.4 independent review — 2026-12-08
+
+Independent review of Stage 6A.4 (analytical experience) against `docs/project_specification.md` §§12, 14–15, 17–18, persistent Cursor rules, and the 6A.4 acceptance list in `docs/ui_ux_audit.md` §10. Did not start Stage 6A.5.
+
+Files inspected (this stage and its tests): `dashboard/app.py` (`_render_overview`, `_render_analytics`, `_render_model`), `src/sentinel/dashboard/queries.py`, `src/sentinel/dashboard/charts.py`, `src/sentinel/dashboard/tables.py` (`mark_queue_model`, `COLUMN_LABELS`, `humanize_token`), `scripts/build_phase6_portfolio.py` (`_VIZ`, screenshot KPIs), `tests/integration/test_dashboard.py`, `tests/unit/test_dashboard_charts.py`, `tests/unit/test_dashboard_tables.py`.
+
+### Findings corrected in this review
+
+| Severity | Finding | Action |
+|---|---|---|
+| High | Overview `transaction_count` was `sum(_label_counts())`, so the operational volume KPI was sourced from `fraud_labels` rather than the ledger. | Count `SELECT COUNT(*) FROM transactions`. Snapshot still returns measured label counts for tests. Source assertions now require overview SQL to omit `JOIN fraud_labels`, analytics to keep that join, and the model loader to read `metrics.json`. |
+
+### Unresolved findings (not corrected; outside 6A.4 or below High)
+
+| Severity | Finding |
+|---|---|
+| High | Stored `alert_reasons` still list `geographic_inconsistency` as `model_contribution`. Spec and ethics rules treat geography as observable evidence only. Stale Phase 4 queue artifact; regenerating the queue is a data step, not 6A.4 UI work. |
+| Medium | `OverviewSnapshot` still carries `confirmed_fraud`, `suspected_activity`, and `confirmed_share_percent` for tests and the Phase 6 notebook EDA cell. The Overview page does not render them. |
+| Medium | Alerted value still sums every alerted transaction, not open alerts only. Pre-existing Phase 5 query; 6A.4 did not change it. |
+| Medium | Model comparison table includes `test_fraud_value_cents` as a raw integer. The fallback header says cents; it is not converted to display dollars. |
+| Medium | `model_metric_figure` `_lookup` returns `0.0` when a model/stage row is missing, which can look like a measured zero. Pre-existing helper; 6A.4 only added selected-model colors. |
+| Medium | Analytics companion tables still show snake_case channel/typology tokens and weekday integers `0`–`6`. Charts are humanized. Chart y-axis labels use `humanize_token` (`test f1`) rather than `COLUMN_LABELS`. |
+| Medium | Channel bar `textposition="outside"` can still collide on crowded axes (audit 6A.1). |
+| Medium | No Streamlit AppTest of widget interaction; 6A.4 locks behavior with query/source/unit tests plus live inspection. |
+| Low | `daily_activity_figure` remains a dispatcher for older notebook cells. `charts.py` imports `humanize_token` from `tables.py`. `_pct` in `app.py` duplicates `_percent` in queries. |
+
+No Critical defects. Ledger amounts stay integer cents; dollar conversion is display-only. Overview daily SQL does not join `fraud_labels`. Analytics is the labeled ground-truth surface and states that explicitly. Model figures are copied from `metrics.json`; no metrics were invented. No emails, phones, or names on these pages. No SAR filing or account restriction.
+
+### Acceptance criteria (6A.4)
+
+| Criterion | Status |
+|---|---|
+| Overview without pre-investigation confirmed-fraud series | Met |
+| Overview snapshot still returns measured counts | Met |
+| Analytics labeled simulated ground truth; restyled charts | Met |
+| Analytics still joins `fraud_labels` only on that page | Met |
+| Model page: readable headers, selected-model emphasis, `metrics.json` only | Met |
+| Model table still reads `metrics.json` | Met |
+| Overview volume counted from transactions, not labels | Met (corrected in review) |
+
+### Tests (after High correction)
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+58 passed, 2 warnings in 12.47s
+```
+
+Reproducibility: overview/analytics/model paths are deterministic SQL plus display helpers. The integration test still rebuilds the seeded test book (500 transactions, 24 confirmed, 16 suspected) and asserts those counts. Chart unit tests do not depend on the book.
+
+### Recommendation
+
+**GO** for Stage 6A.5 after explicit developer approval. Do not start 6A.5 until that approval. Remaining High item is queue regeneration for geography-as-model-contribution, not a 6A.4 presentation defect.
+
+Recommended commit message: `Count overview volume from the ledger and keep confirmed-fraud series on analytics`.
+
+## Stage 6A.4 independent review (second pass) — 2026-12-08
+
+Second independent review of Stage 6A.4 after the ledger-count correction. Scope is the current analytical-experience implementation against `docs/project_specification.md` §§12, 14–15, 17–18, persistent Cursor rules, and `docs/ui_ux_audit.md` §10. Did not start Stage 6A.5. Did not regenerate the Phase 4 queue.
+
+Files re-inspected: `dashboard/app.py` (`_render_overview`, `_render_analytics`, `_render_model`), `src/sentinel/dashboard/queries.py`, `src/sentinel/dashboard/charts.py`, `src/sentinel/dashboard/tables.py`, `scripts/build_phase6_portfolio.py`, `tests/integration/test_dashboard.py`, `tests/unit/test_dashboard_charts.py`, `tests/unit/test_dashboard_tables.py`.
+
+### Findings corrected in this review
+
+| Severity | Finding | Action |
+|---|---|---|
+| High | Overview UI source test was case-sensitive (`"confirmed share"`) and did not forbid `confirmed_share_percent` / `snapshot.confirmed*`, so a Confirmed-share KPI would have passed. | Assert identifiers and a case-insensitive `"confirmed share"` check on `_render_overview`. |
+| High | `model_metric_figure` `_lookup` returned `0.0` when a model/stage row was missing, which fabricates a measured zero on the model page 6A.4 restyled. | Return `NaN` for missing/null cells; keep a real `0.0` from `metrics.json`. Unit tests cover both cases. |
+
+The first-pass High (overview volume counted from `fraud_labels`) remains corrected: `COUNT(*) FROM transactions`.
+
+### Unresolved findings (not corrected; outside 6A.4 or below High)
+
+| Severity | Finding |
+|---|---|
+| High | Stored `alert_reasons` still list `geographic_inconsistency` as `model_contribution`. Stale Phase 4 queue artifact; not 6A.4 UI work. |
+| Medium | `OverviewSnapshot` still carries unused label fields for tests and the Phase 6 notebook EDA cell. The Overview page does not render them. |
+| Medium | Alerted value still sums every alerted transaction, not open alerts only. |
+| Medium | Model comparison table shows `test_fraud_value_cents` as a raw integer. The fallback header says cents; it is not converted to display dollars. |
+| Medium | Analytics companion tables still show snake_case tokens and weekday integers. Chart y-axis labels use `humanize_token` (`test f1`) rather than `COLUMN_LABELS`. |
+| Medium | Channel bar `textposition="outside"` can still collide on crowded axes. |
+| Medium | No Streamlit AppTest of widget interaction. |
+| Low | `daily_activity_figure` dispatcher; `charts.py` imports `humanize_token` from `tables.py`; `_pct` duplicates `_percent`. |
+
+No Critical defects. Ledger amounts stay integer cents. Overview daily SQL does not join `fraud_labels`. Analytics remains the labeled ground-truth surface. Model figures still come from `metrics.json`. No emails, phones, or names on these pages. No SAR filing or account restriction.
+
+### Acceptance criteria (6A.4)
+
+| Criterion | Status |
+|---|---|
+| Overview without pre-investigation confirmed-fraud series | Met |
+| Overview snapshot still returns measured counts | Met |
+| Analytics labeled simulated ground truth; restyled charts | Met |
+| Analytics still joins `fraud_labels` only on that page | Met |
+| Model page: readable headers, selected-model emphasis, `metrics.json` only | Met |
+| Model table still reads `metrics.json` | Met |
+| Overview volume counted from transactions, not labels | Met |
+| Model charts do not invent a zero for a missing stage | Met (corrected in this pass) |
+
+### Tests (after High corrections)
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+60 passed, 2 warnings in 9.83s
+```
+
+Reproducibility: overview/analytics/model paths are deterministic SQL plus display helpers. The integration test still rebuilds the seeded test book (500 transactions, 24 confirmed, 16 suspected). Chart unit tests do not depend on the book.
+
+### Recommendation
+
+**GO** for Stage 6A.5 after explicit developer approval. Do not start 6A.5 until that approval. Remaining High item is queue regeneration for geography-as-model-contribution, not a 6A.4 presentation defect.
+
+Recommended commit message: `Stop fabricating missing model-chart zeros and lock Overview off ground-truth KPIs`.
+
+## Stage 6A.5 — Validation and polish — 2026-12-08
+
+Approved by the developer (`start 6A.5.`). There is no later 6A stage. Did not regenerate the Phase 4 queue. Did not publish, deploy, or push.
+
+### Plan and acceptance
+
+- Contrast re-check on theme tokens; primary buttons dark enough for white labels
+- Keyboard: keep native labels, skip-to-content, and confirm dialogs; do not CSS-patch focus rings
+- Empty states and error copy with titles; no machine paths in DashboardError text
+- Readable table cells (tokens, weekdays, cents as display dollars)
+- `docs/demo_walkthrough.md`
+- After screenshots in `docs/screenshots/ui_audit/after/`
+- `ruff check src tests dashboard` and `pytest -q`
+
+### Completed functionality
+
+- `primaryColor` is `#0369A1` so white button labels meet AA; chart/link accent stays `#38BDF8` on `#0B1120`.
+- Contrast ratios for text, muted text, accent-as-text, surfaces, and white-on-primary are asserted in tests.
+- Empty states: no alerts, no matching filters, no cases, no notes. Page-load and action errors use `st.error(..., title=)`.
+- Missing book / metrics errors no longer include filesystem paths.
+- Tables humanize snake_case tokens, map weekday 0–6 to Sun–Sat, and format `*_cents` as display dollars. Channel bar labels that collided were removed; counts remain in the companion table.
+- Demo walkthrough covers the eight-step hiring-manager path without SAR filing, account restriction, or operational ground truth.
+- After screenshots: overview, queue, investigation evidence, analytics, model performance. Notes/audit stills omitted so note text is not committed.
+
+### Files
+
+- `.streamlit/config.toml`
+- `src/sentinel/dashboard/theme.py`
+- `src/sentinel/dashboard/tables.py`
+- `src/sentinel/dashboard/charts.py`
+- `src/sentinel/dashboard/queries.py`
+- `dashboard/app.py`
+- `tests/unit/test_dashboard_theme.py`
+- `tests/unit/test_dashboard_tables.py`
+- `tests/unit/test_dashboard_charts.py`
+- `tests/integration/test_dashboard.py`
+- `docs/demo_walkthrough.md`
+- `docs/screenshots/README.md`
+- `docs/screenshots/ui_audit/after/`
+- `docs/ui_ux_audit.md`
+
+### Acceptance criteria (6A.5)
+
+| Criterion | Status |
+|---|---|
+| Contrast re-check | Met (token tests; darker primary for buttons) |
+| Keyboard pass | Met (native widgets, labeled controls, skip link; no focus-ring CSS patch) |
+| Empty states and error copy | Met |
+| Before/after screenshots | Met (after folder; notes/audit not recaptured) |
+| `docs/demo_walkthrough.md` | Met |
+| Regression ruff + pytest | Met |
+| No publish/deploy/push | Met |
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+61 passed, 2 warnings in 10.03s
+```
+
+Limitations: Streamlit default focus rings may still fall below non-text contrast (library gap). Geography remains a stale queue `model_contribution`. Alerted value still sums every alerted transaction. This is an educational simulation, not production banking software.
+
+Recommended commit message: `Polish console contrast, empty states, and the hiring-manager demo path`.
+

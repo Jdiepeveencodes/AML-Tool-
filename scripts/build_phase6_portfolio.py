@@ -92,7 +92,8 @@ from sentinel.config import load_settings
 from sentinel.dashboard.charts import (
     activity_heatmap_figure,
     channel_share_figure,
-    daily_activity_figure,
+    daily_confirmed_figure,
+    daily_volume_figure,
     model_metric_figure,
     typology_figure,
 )
@@ -203,13 +204,15 @@ for kind, note in queue["score_notes"].items():
     print(f"- {kind}: {note}")
 """
 
-_VIZ = """daily_fig = daily_activity_figure(overview.daily_activity)
+_VIZ = """daily_fig = daily_volume_figure(overview.daily_activity)
+confirmed_fig = daily_confirmed_figure(analytics.daily_activity)
 channel_fig = channel_share_figure(analytics.channels)
 typology_fig = typology_figure(analytics.typologies)
 heat_fig = activity_heatmap_figure(analytics.hour_weekday)
 model_fig = model_metric_figure(comparison, "test_f1", "Stratified test F1")
 
 daily_fig.show()
+confirmed_fig.show()
 channel_fig.show()
 typology_fig.show()
 heat_fig.show()

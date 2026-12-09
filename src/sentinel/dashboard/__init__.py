@@ -11,16 +11,22 @@ from sentinel.dashboard.actions import (
     transition_case,
 )
 from sentinel.dashboard.queries import (
+    coerce_id_choice,
+    filter_alert_frame,
     list_cases,
     load_alert_queue,
     load_case_workspace,
     load_fraud_analytics,
     load_model_performance,
     load_overview,
+    lookup_alert,
+    score_for_alert,
 )
 
 __all__ = [
     "add_case_note",
+    "coerce_id_choice",
+    "filter_alert_frame",
     "link_case_alert",
     "list_cases",
     "load_alert_queue",
@@ -28,6 +34,8 @@ __all__ = [
     "load_fraud_analytics",
     "load_model_performance",
     "load_overview",
+    "lookup_alert",
     "open_alert_case",
+    "score_for_alert",
     "transition_case",
 ]

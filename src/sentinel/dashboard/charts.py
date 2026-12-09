@@ -5,19 +5,18 @@ from __future__ import annotations
 import pandas as pd
 import plotly.graph_objects as go
 
-WEEKDAYS = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+from sentinel.dashboard.tables import COLUMN_LABELS, humanize_token
+from sentinel.dashboard.theme import TOKENS, WEEKDAYS, plotly_layout
 
-# Restrained navy palette with enough contrast on a dark console background.
-LINE = "#4f8cff"
-ACCENT = "#9ec1ff"
-HOT = "#ef6b6b"
-GRID = "#273041"
-PAPER = "#121821"
-FONT = "#e8eef6"
+LINE = TOKENS["accent"]
+ACCENT = TOKENS["accent_muted"]
+HOT = TOKENS["critical"]
+GRID = TOKENS["grid"]
+FONT = TOKENS["text"]
 
 
-def daily_activity_figure(daily: pd.DataFrame) -> go.Figure:
-    """Dual-series daily volume and confirmed-fraud counts."""
+def daily_volume_figure(daily: pd.DataFrame) -> go.Figure:
+    """Daily transaction volume without ground-truth labels."""
     if daily.empty:
         return _empty("No daily activity rows.")
     figure = go.Figure()
@@ -29,21 +28,45 @@ def daily_activity_figure(daily: pd.DataFrame) -> go.Figure:
             mode="lines",
             line={"color": LINE, "width": 2},
             fill="tozeroy",
-            fillcolor="rgba(79,140,255,0.16)",
+            fillcolor="rgba(56,189,248,0.16)",
+        )
+    )
+    figure.update_layout(
+        **_layout("Daily monitored volume"),
+        yaxis={"title": "Transactions", "gridcolor": GRID, "zeroline": False},
+        showlegend=False,
+    )
+    return figure
+
+
+def daily_confirmed_figure(daily: pd.DataFrame) -> go.Figure:
+    """Daily volume with simulated confirmed-fraud counts."""
+    if daily.empty:
+        return _empty("No daily activity rows.")
+    figure = go.Figure()
+    figure.add_trace(
+        go.Scatter(
+            x=daily["day"],
+            y=daily["transactions"],
+            name="Transactions",
+            mode="lines",
+            line={"color": LINE, "width": 2},
+            fill="tozeroy",
+            fillcolor="rgba(56,189,248,0.16)",
         )
     )
     figure.add_trace(
         go.Scatter(
             x=daily["day"],
             y=daily["confirmed_fraud"],
-            name="Confirmed fraud",
+            name="Simulated confirmed fraud",
             mode="lines",
             line={"color": HOT, "width": 2},
             yaxis="y2",
         )
     )
     figure.update_layout(
-        **_layout("Daily activity and confirmed fraud"),
+        **_layout("Simulated confirmed fraud by day"),
         yaxis={"title": "Transactions", "gridcolor": GRID, "zeroline": False},
         yaxis2={
             "title": "Confirmed fraud",
@@ -55,6 +78,13 @@ def daily_activity_figure(daily: pd.DataFrame) -> go.Figure:
         legend={"orientation": "h", "y": 1.12},
     )
     return figure
+
+
+def daily_activity_figure(daily: pd.DataFrame) -> go.Figure:
+    """Volume chart, or dual-axis when a confirmed-fraud column is present."""
+    if "confirmed_fraud" in daily.columns:
+        return daily_confirmed_figure(daily)
+    return daily_volume_figure(daily)
 
 
 def reason_counts_figure(reasons: pd.DataFrame) -> go.Figure:
@@ -76,11 +106,12 @@ def reason_counts_figure(reasons: pd.DataFrame) -> go.Figure:
         else "reason_code"
     )
     pivot = pivot.sort_values(by=sort_column, ascending=True)
+    labels = [humanize_token(code) for code in pivot["reason_code"]]
     figure = go.Figure()
     if "observable_evidence" in pivot.columns:
         figure.add_trace(
             go.Bar(
-                y=pivot["reason_code"],
+                y=labels,
                 x=pivot["observable_evidence"],
                 name="Observable evidence",
                 orientation="h",
@@ -90,7 +121,7 @@ def reason_counts_figure(reasons: pd.DataFrame) -> go.Figure:
     if "model_contribution" in pivot.columns:
         figure.add_trace(
             go.Bar(
-                y=pivot["reason_code"],
+                y=labels,
                 x=pivot["model_contribution"],
                 name="Model contribution",
                 orientation="h",
@@ -114,17 +145,15 @@ def channel_share_figure(channels: pd.DataFrame) -> go.Figure:
     ordered = channels.sort_values("confirmed_fraud", ascending=True)
     figure = go.Figure(
         go.Bar(
-            y=ordered["channel"],
+            y=[humanize_token(value) for value in ordered["channel"]],
             x=ordered["confirmed_share_percent"].astype(float),
             orientation="h",
             marker_color=LINE,
-            text=ordered["confirmed_fraud"].astype(str) + " confirmed",
-            textposition="outside",
             name="Confirmed share (%)",
         )
     )
     figure.update_layout(
-        **_layout("Confirmed share by channel"),
+        **_layout("Simulated confirmed share by channel"),
         xaxis={"title": "Confirmed share (%)", "gridcolor": GRID},
         yaxis={"title": "", "automargin": True},
         showlegend=False,
@@ -139,7 +168,7 @@ def typology_figure(typologies: pd.DataFrame) -> go.Figure:
     ordered = typologies.sort_values("confirmed_count", ascending=True)
     figure = go.Figure(
         go.Bar(
-            y=ordered["typology"],
+            y=[humanize_token(value) for value in ordered["typology"]],
             x=ordered["confirmed_count"],
             orientation="h",
             marker_color=LINE,
@@ -147,7 +176,7 @@ def typology_figure(typologies: pd.DataFrame) -> go.Figure:
         )
     )
     figure.update_layout(
-        **_layout("Confirmed fraud by typology"),
+        **_layout("Simulated confirmed fraud by typology"),
         xaxis={"title": "Count", "gridcolor": GRID},
         yaxis={"title": "", "automargin": True},
         showlegend=False,
@@ -159,20 +188,22 @@ def activity_heatmap_figure(heat: pd.DataFrame) -> go.Figure:
     """Hour-by-weekday transaction counts."""
     if heat.empty:
         return _empty("No heatmap rows.")
-    matrix = (
-        heat.pivot_table(index="weekday", columns="hour", values="transactions", fill_value=0)
-        .reindex(index=range(7), columns=range(24), fill_value=0)
-    )
+    matrix = heat.pivot_table(
+        index="weekday",
+        columns="hour",
+        values="transactions",
+        fill_value=0,
+    ).reindex(index=range(7), columns=range(24), fill_value=0)
     figure = go.Figure(
         go.Heatmap(
             z=matrix.values,
             x=[str(hour) for hour in matrix.columns],
             y=[WEEKDAYS[index] for index in matrix.index],
             colorscale=[
-                [0.0, "#0d1219"],
-                [0.35, "#1b2a40"],
-                [0.7, "#4f8cff"],
-                [1.0, "#9ec1ff"],
+                [0.0, TOKENS["background"]],
+                [0.35, TOKENS["surface"]],
+                [0.7, TOKENS["accent"]],
+                [1.0, TOKENS["accent_muted"]],
             ],
             colorbar={"title": "Tx"},
             hovertemplate="Weekday %{y}<br>Hour %{x}<br>Transactions %{z}<extra></extra>",
@@ -186,34 +217,47 @@ def activity_heatmap_figure(heat: pd.DataFrame) -> go.Figure:
     return figure
 
 
-def model_metric_figure(comparison: pd.DataFrame, metric: str, title: str) -> go.Figure:
+def model_metric_figure(
+    comparison: pd.DataFrame,
+    metric: str,
+    title: str,
+    selected_model: str | None = None,
+) -> go.Figure:
     """Grouped bars for one metric before and after augmentation."""
     if comparison.empty or metric not in comparison.columns:
         return _empty(f"No values for {metric}.")
     before = comparison[comparison["stage"] == "before_augmentation"]
     after = comparison[comparison["stage"] == "after_augmentation"]
     models = sorted(set(comparison["model"].tolist()))
+    labels = [humanize_token(name) for name in models]
     figure = go.Figure()
     figure.add_trace(
         go.Bar(
-            x=models,
+            x=labels,
             y=[_lookup(before, model, metric) for model in models],
             name="Before augmentation",
-            marker_color=LINE,
+            marker_color=[
+                LINE if model == selected_model else TOKENS["secondary"] for model in models
+            ],
         )
     )
     figure.add_trace(
         go.Bar(
-            x=models,
+            x=labels,
             y=[_lookup(after, model, metric) for model in models],
             name="After augmentation",
-            marker_color=ACCENT,
+            marker_color=[
+                ACCENT if model == selected_model else TOKENS["text_muted"] for model in models
+            ],
         )
     )
     figure.update_layout(
         **_layout(title),
         barmode="group",
-        yaxis={"title": metric, "gridcolor": GRID},
+        yaxis={
+            "title": COLUMN_LABELS.get(metric, humanize_token(metric) or metric),
+            "gridcolor": GRID,
+        },
         xaxis={"title": ""},
         legend={"orientation": "h", "y": 1.12},
     )
@@ -223,22 +267,15 @@ def model_metric_figure(comparison: pd.DataFrame, metric: str, title: str) -> go
 def _lookup(frame: pd.DataFrame, model: str, metric: str) -> float:
     rows = frame.loc[frame["model"] == model, metric]
     if rows.empty:
-        return 0.0
+        return float("nan")
     value = rows.iloc[0]
-    if value is None or (isinstance(value, float) and pd.isna(value)):
-        return 0.0
+    if value is None or pd.isna(value):
+        return float("nan")
     return float(value)
 
 
 def _layout(title: str) -> dict[str, object]:
-    return {
-        "title": {"text": title, "font": {"size": 14, "color": FONT}},
-        "paper_bgcolor": PAPER,
-        "plot_bgcolor": PAPER,
-        "font": {"color": FONT, "size": 12},
-        "margin": {"l": 60, "r": 40, "t": 48, "b": 40},
-        "height": 320,
-    }
+    return plotly_layout(title)
 
 
 def _empty(message: str) -> go.Figure:
