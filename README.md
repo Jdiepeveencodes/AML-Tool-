@@ -19,6 +19,7 @@ This repository is an educational simulation. It is not production banking softw
 | 6B | Independent release audit | Complete |
 | 6B.1 | Retrain and rebuild the queue without geography in model artifacts | Complete |
 | 6C | Deployment preparation and demonstration sessions | Complete, not deployed |
+| 6C.1 | Live HTTPS acceptance | Checked on a temporary URL. Durable host not provisioned |
 
 Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Phase 3 trains and compares models on point-in-time features. Phase 4 scores the held-out test fold, writes alerts and reason codes, and provides the case workflow. Phase 5 is the Streamlit operations console. Phase 6 publishes the executed Coursera notebook, evaluation report, and aggregate screenshots. Measured results are in `docs/model_card.md` and `docs/investigation_workflow.md`. The queue does not assign dispositions.
 

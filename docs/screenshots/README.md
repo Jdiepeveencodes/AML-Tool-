@@ -10,6 +10,20 @@ Aggregate demonstration images for the Sentinel educational simulation.
 
 Live Streamlit captures from 2026-12-08, stored in `docs/screenshots/ui_audit/`. These are before-modernization references, not polished portfolio stills.
 
+## Live acceptance (Phase 6C.1)
+
+Hosted captures from the temporary HTTPS check on 2026-12-12, stored in `docs/screenshots/live_acceptance/`. The address was a Cloudflare quick tunnel to the local demonstration process. It is not a durable host. No customer names, emails, phone numbers, or investigator note text.
+
+| File | Screen |
+|---|---|
+| `live_acceptance/01-overview.png` | Fresh session, release metrics |
+| `live_acceptance/02-workspace-opened.png` | Case opened from alert 74 |
+| `live_acceptance/03-workspace-evidence.png` | Geography under observable evidence |
+| `live_acceptance/04-other-session-overview.png` | Second browser, still 0 investigations |
+| `live_acceptance/05-other-session-workspace.png` | Second browser, no cases |
+| `live_acceptance/06-model-performance.png` | Model performance |
+| `live_acceptance/07-reload-overview.png` | Reload returned a fresh copy |
+
 ## After modernization (Stage 6A.5)
 
 Live Streamlit captures stored in `docs/screenshots/ui_audit/after/`. No customer names, emails, phone numbers, or investigator note text. Notes, audit, and disposition-action stills from 6A.1 were not recaptured, because those tabs can show note text.

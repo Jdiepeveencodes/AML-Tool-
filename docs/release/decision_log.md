@@ -13,3 +13,4 @@
 | 2026-12-12 | Leave shared-SQLite hosting (R-02) and gitignored deploy artifacts (R-03) open for 6C. Do not host. | Explicit risk acceptance for the 6B.1 gate. They remain high deployment blockers. | Superseded for R-02 by the 6C session copy. R-03 stays open |
 | 2026-12-12 | Start Phase 6C preparation. Do not provision, deploy, or push `main`. | Developer approved the next phase after 6B.1. | Active |
 | 2026-12-12 | Demonstration mode is off unless `SENTINEL_DEMO` is set. | Local single-user launch keeps the shared book. Public hosts must opt in. | Active |
+| 2026-12-12 | Start Phase 6C.1 on a temporary HTTPS tunnel. Do not provision Render, push `main`, or start 6D. | Developer said to start the next phase. No Render account was available. The tunnel is an acceptance probe, not the durable host. | Active |

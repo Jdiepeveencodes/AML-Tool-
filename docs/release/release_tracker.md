@@ -1,6 +1,6 @@
 # Release tracker
 
-**Overall:** 6C preparation complete. Do not deploy. 6C.1 and later phases NOT STARTED. Only VERIFIED counts.
+**Overall:** 6C.1 checked on a temporary HTTPS URL. Durable host not provisioned. 6C.1 tasks are not VERIFIED. 6D and later phases NOT STARTED. Only VERIFIED counts.
 
 Progress (task counts, not story points):
 
@@ -73,15 +73,15 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 | 6C-09 | Clean-environment deployment test | High | 6C-02–07 | VERIFIED | fresh venv, 67 passed; not a public host |
 | 6C-10 | Deployment documentation | Medium | 6C-09 | VERIFIED | `docs/release/deployment.md` |
 
-## Phase 6C.1 (blocked on 6C deploy authorization)
+## Phase 6C.1 (temporary HTTPS check; durable host not provisioned)
 
-| ID | Description | Priority | Deps | Status |
-|---|---|---|---|---|
-| 6C1-01 | Public access | High | 6C-10 | NOT STARTED |
-| 6C1-02 | Functional smoke | High | 6C1-01 | NOT STARTED |
-| 6C1-03 | Session isolation testing | High | 6C1-01 | NOT STARTED |
-| 6C1-04 | Reliability (no unauthorized load test) | Medium | 6C1-01 | NOT STARTED |
-| 6C1-05 | Public release evidence | High | 6C1-02 | NOT STARTED |
+| ID | Description | Priority | Deps | Status | Evidence |
+|---|---|---|---|---|---|
+| 6C1-01 | Public access | High | 6C-10 | BLOCKED | Temporary HTTPS tunnel loaded with no login. Render was not provisioned. Not VERIFIED. |
+| 6C1-02 | Functional smoke | High | 6C1-01 | IMPLEMENTED | Fresh session matched the release metrics and opened a case. Host is not durable, so not VERIFIED. |
+| 6C1-03 | Session isolation testing | High | 6C1-01 | IMPLEMENTED | Second browser stayed at 93 alerts and 0 cases. Shared book stayed at 0 cases. |
+| 6C1-04 | Reliability (no unauthorized load test) | Medium | 6C1-01 | IMPLEMENTED | One reload returned the release metrics. The open case did not survive that reload. No load test. |
+| 6C1-05 | Public release evidence | High | 6C1-02 | IMPLEMENTED | `docs/development_log.md` Phase 6C.1 and `docs/screenshots/live_acceptance/`. 6D not started. |
 
 ## Phase 6D (blocked on 6C.1)
 
@@ -128,7 +128,7 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 
 ## Publication blockers (current)
 
-1. No authorization to provision or deploy. Phase 6C.1 has not started.
+1. No durable host. Phase 6C.1 ran on a temporary HTTPS tunnel. Render was not provisioned, and that tunnel is not the release URL.
 2. The prebuilt book and model reports are gitignored (R-03). A clone alone cannot serve the demo.
-3. Session isolation is implemented for `SENTINEL_DEMO=1` and has not been tested on a public URL.
-4. No authorization to post.
+3. A full browser reload starts a new private copy, so an open case does not survive refresh.
+4. No authorization to post. Do not start 6D from this result.

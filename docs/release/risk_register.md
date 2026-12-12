@@ -5,7 +5,7 @@ Opened during 6B setup. Likelihood/impact are qualitative until the audit fills 
 | ID | Risk | Phase | Likelihood | Impact | Mitigation | Status |
 |---|---|---|---|---|---|---|
 | R-01 | Geography stored as `model_contribution` and present in fitted joblib inputs despite current source excluding it | 6B / 6B.1 | Confirmed, then removed by the 2026-12-12 retrain | High (explainability + docs mismatch) | Retrain + rebuild queue in 6B.1 | Mitigated |
-| R-02 | Public demo would share one SQLite book; visitors can change cases | 6C | High | High | `SENTINEL_DEMO=1` copies the book per browser. Not yet proven on a public URL | Mitigated in code |
+| R-02 | Public demo would share one SQLite book; visitors can change cases | 6C / 6C.1 | High | High | `SENTINEL_DEMO=1` copies the book per browser. Two browsers on a temporary HTTPS URL stayed isolated, and the shared book stayed at 0 cases. A reload starts a new copy. | Confirmed on a temporary URL |
 | R-03 | `reports/**` and databases/models are gitignored; hosted deploys lack artifacts unless a data strategy exists | 6C | High | High | Place the prebuilt snapshot on a persistent disk. Startup does not train | Open |
 | R-04 | Windows OneDrive path and `.bat` launcher are local-only | 6C | High | Medium | `.bat` kept; `scripts/launch_sentinel_console.sh` and `python -m sentinel.launch` added | Mitigated |
 | R-05 | joblib model load is pickle-based | 6B.10 / 6C | Medium | High | Load only trusted local artifacts; never untrusted uploads | Open |

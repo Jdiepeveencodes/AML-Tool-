@@ -67,12 +67,12 @@ python -m sentinel.launch --check
 Prebuilt snapshot is present. No training was started.
 ```
 
-That test is not a public URL check. Phase 6C.1 is the live acceptance test and has not started.
+That test is not a public URL check. Phase 6C.1 later loaded the same demo through a temporary HTTPS tunnel. See the Phase 6C.1 section of `docs/development_log.md`. Render was not provisioned.
 
 ## Still blocked
 
-- No authorization to provision or deploy.
+- No durable host. The 6C.1 check used a temporary HTTPS tunnel. Render was not provisioned.
 - The snapshot is not in Git. A clone alone cannot serve the demo.
-- Session isolation is implemented for `SENTINEL_DEMO=1` and covered by unit tests. It has not been tested on a public URL.
+- Session isolation held for two browsers on that temporary URL. A full reload starts a new private copy.
 - Render's persistent disk cannot be shared by more than one instance.
 - The nbconvert advisory from Phase 6B stays deferred. Notebook tooling is not on the start path.

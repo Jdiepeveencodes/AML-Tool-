@@ -1132,3 +1132,60 @@ Local demonstration console: banner present, 100,000 transactions, 93 open alert
 
 Recommended commit message: `Prepare a private demonstration session without deploying`.
 
+## Phase 6C.1 — Live acceptance — 2026-12-12
+
+Developer said to start the next phase. Render was not provisioned: this machine has no Render account, and the recommended host is a paid 1 CPU / 2 GB service plus a persistent disk. The check used a Cloudflare quick tunnel in front of the already running demonstration process (`SENTINEL_DEMO=1`, port 8502). The address was `https://monica-wireless-alternate-colored.trycloudflare.com`. It is HTTPS and asked for no developer login. It lives only while that tunnel process is running. It is not the Render deployment, and it was not announced.
+
+No application code changed in this phase. The shared book was not committed.
+
+### What the hosted pages showed
+
+A fresh browser, after the page finished loading:
+
+| Metric | Shown |
+|---|---|
+| Transactions monitored | 100,000 |
+| Open alerts | 93 |
+| Open investigations | 0 |
+| Alerted value | $32,175.00 |
+| Queue model | random forest |
+| Queue stage | after augmentation |
+| Validation threshold | 0.4394 |
+
+Opening the first queue row created case SCB-000001 from alert 74. The workspace showed status NEW, priority high, customer 103, account `****0135`, amount $192.00, channel wire. That same session then showed 92 open alerts and 1 open investigation. Alerted value stayed $32,175.00, which is the deferred R-08 behavior (the KPI sums every alerted transaction, not the open queue only). No code change was made for it.
+
+Model performance on the host showed random forest, after augmentation, threshold 0.4394, validation F1 0.9400.
+
+Geography on the hosted queue was one reason-code row: geographic inconsistency, observable evidence, 39 alerts. There was no geographic inconsistency row under model contribution. On the opened case the observable line included geographic inconsistency. The model-contribution line did not.
+
+The hosted text had no email address and no phone number. The page did not ask for a password.
+
+### Session isolation
+
+A second browser, opened after the case existed in the first, showed 100,000 transactions, 93 open alerts, and 0 open investigations. Its investigation workspace said "No cases yet." It did not show case SCB-000001.
+
+After those visits, `data/processed/sentinel.db` still had 0 cases and 93 open alerts. The cases were only in private copies under the process temp directory.
+
+### Reload
+
+One reload of the browser that had opened the case came back over HTTPS and showed the release metrics again: 100,000 transactions, 93 open alerts, 0 investigations. The case did not survive. The demonstration session id is stored in Streamlit session state, and a full reload starts a new private copy. That is not a cross-visitor leak. It does mean a visitor loses the case on refresh. No load test was run.
+
+### Acceptance (6C.1)
+
+| Criterion | Result |
+|---|---|
+| Public URL loads over HTTPS without developer login | Met on the temporary tunnel. Durable host not provisioned |
+| Core investigation workflow works on the host | Met. Case SCB-000001 opened from alert 74 |
+| Displayed metrics match the approved local release | Met on a fresh session |
+| Session isolation | Tested. Second browser and the shared book stayed at 0 cases |
+| No sensitive information exposed | No email or phone. Account masked. Customer id is the synthetic integer |
+| Screenshots from the hosted app | `docs/screenshots/live_acceptance/` |
+
+### Recommendation
+
+**CONDITIONAL.** The live checks passed on a temporary HTTPS URL. Do not treat that URL as the public release. Do not start Phase 6D, do not post, and do not push `main`. A durable host is still the Render service recorded in `docs/release/hosting_assessment.md`, with the prebuilt snapshot on a persistent disk. A full reload still starts a new private copy.
+
+The 6C.1 tracker rows stay short of VERIFIED. Only VERIFIED counts, and a tunnel that dies with this machine is not a verified public deployment.
+
+Recommended commit message: `Record live acceptance on a temporary HTTPS URL`.
+
