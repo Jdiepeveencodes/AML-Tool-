@@ -41,6 +41,17 @@ SENTINEL_DEMO=1 python -m sentinel.launch
 
 Demonstration mode is off unless `SENTINEL_DEMO` is `1`, `true`, `yes`, or `on`. Local use keeps the shared book.
 
+## Local testing only
+
+This is for one machine. It does not provision a host and it does not publish.
+
+```text
+scripts/launch_sentinel_local.sh
+python -m sentinel.launch --local
+```
+
+`--local` binds Streamlit to `127.0.0.1:8502`, sets `SENTINEL_DEMO=1`, and does not train. Other machines cannot open that address. A browser on this machine gets a private copy of the prebuilt book. The Windows double-click launcher is unchanged.
+
 ## Dependencies
 
 `requirements.txt` is the pinned set, including the NumPy and Faker pins that the synthetic book depends on. A host installs with:

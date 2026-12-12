@@ -122,7 +122,7 @@ On Windows you can also double-click **Sentinel Operations Console** on the Desk
 
 The console is an educational financial-crimes UI: executive overview, alert queue, investigation workspace, fraud analytics, and model performance. It reads measured SQLite and `reports/model` figures through `src/sentinel/dashboard`. Investigation actions call the Phase 4 workflow. It does not file SARs or restrict accounts. Emails and phone numbers are not shown.
 
-On macOS or Linux, `scripts/launch_sentinel_console.sh` starts the same console. The Windows launcher remains `scripts/launch_sentinel_console.bat`. Neither launcher trains a model. For a public-style demo, set `SENTINEL_DEMO=1` before `python -m sentinel.launch`. Each browser then gets a private copy of the prebuilt book. Deployment steps and the hosting recommendation are in `docs/release/deployment.md` and `docs/release/hosting_assessment.md`.
+On macOS or Linux, `scripts/launch_sentinel_console.sh` starts the same console. The Windows launcher remains `scripts/launch_sentinel_console.bat`. Neither launcher trains a model. For local testing on this machine only, run `scripts/launch_sentinel_local.sh` or `python -m sentinel.launch --local`. That binds to `127.0.0.1:8502` and gives each browser a private copy of the book. It is not a public host. Deployment steps and the hosting recommendation are in `docs/release/deployment.md` and `docs/release/hosting_assessment.md`.
 
 ## Coursera notebook and portfolio materials
 

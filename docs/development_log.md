@@ -1189,3 +1189,11 @@ The 6C.1 tracker rows stay short of VERIFIED. Only VERIFIED counts, and a tunnel
 
 Recommended commit message: `Record live acceptance on a temporary HTTPS URL`.
 
+## Local testing host — 2026-12-12
+
+Developer asked to host the console on this machine for testing only. No Render service, no push to `main`, and no Phase 6D.
+
+`python -m sentinel.launch --local` and `scripts/launch_sentinel_local.sh` bind Streamlit to `127.0.0.1:8502`, set `SENTINEL_DEMO=1`, and do not train. The ordinary launcher is unchanged and still uses the shared book unless `SENTINEL_DEMO` is set. The Windows `.bat` behavior is unchanged.
+
+Recommended commit message: `Bind local testing to loopback with a private book copy`.
+

@@ -5,6 +5,8 @@ title Sentinel Operations Console
 rem Local single-user launch. This file does not train models.
 rem For a private copy per browser, set SENTINEL_DEMO=1 and run:
 rem   python -m sentinel.launch
+rem Local testing on this machine only, loopback and a private copy:
+rem   python -m sentinel.launch --local
 
 rem Resolve project root from this script location: scripts\ -> project root
 set "ROOT=%~dp0.."

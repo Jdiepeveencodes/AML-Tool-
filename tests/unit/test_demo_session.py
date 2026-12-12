@@ -16,6 +16,7 @@ from sentinel.demo import (
     session_directory,
 )
 from sentinel.exceptions import DashboardError
+from sentinel.launch import LOCAL_ADDRESS, LOCAL_PORT, console_command, launch_environ
 
 
 def test_demo_mode_accepts_only_explicit_true_values() -> None:
@@ -73,16 +74,33 @@ def test_session_id_must_be_a_hex_token(tmp_path: Path) -> None:
     assert path.parent == tmp_path.resolve()
 
 
+def test_local_launch_stays_on_loopback_and_uses_a_private_copy() -> None:
+    command = console_command("python", Path("dashboard/app.py"), local=True)
+    assert "--server.address" in command
+    assert LOCAL_ADDRESS in command
+    assert command[command.index("--server.port") + 1] == str(LOCAL_PORT)
+    assert "0.0.0.0" not in command
+    shared = launch_environ({}, local=False)
+    private = launch_environ({"SENTINEL_DEMO": "0"}, local=True)
+    assert "SENTINEL_DEMO" not in shared
+    assert private["SENTINEL_DEMO"] == "1"
+    ordinary = console_command("python", Path("dashboard/app.py"), local=False)
+    assert "--server.address" not in ordinary
+
+
 def test_startup_paths_do_not_train() -> None:
     launch = Path("src/sentinel/launch.py").read_text(encoding="utf-8")
     app = Path("dashboard/app.py").read_text(encoding="utf-8")
     demo = Path("src/sentinel/demo.py").read_text(encoding="utf-8")
     shell = Path("scripts/launch_sentinel_console.sh").read_text(encoding="utf-8")
+    local = Path("scripts/launch_sentinel_local.sh").read_text(encoding="utf-8")
     windows = Path("scripts/launch_sentinel_console.bat").read_text(encoding="utf-8")
-    for source in (launch, app, shell, demo):
+    for source in (launch, app, shell, local, demo):
         assert "sentinel.ml.train" not in source
         assert "sentinel.data.generate" not in source
     assert "streamlit run" in windows
+    assert "--local" in local
+    assert "127.0.0.1" in launch
     assert "SENTINEL_DEMO" in demo
     assert "demo_mode_enabled" in app
     assert "isolate_session_database" in app
