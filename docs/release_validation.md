@@ -61,3 +61,11 @@ No secrets in source. Synthetic contact fields. Shared SQLite is unsafe for a pu
 2. Decide gitignore exception for `reports/release_validation/`.
 3. Optionally bump nbconvert; refresh generation CSVs after queue.
 4. Do not host until session isolation is designed (6C).
+
+## Phase 6B.1 remediation — 2026-12-12
+
+The seed-42 baseline book was generated again, models were retrained, and the queue was rebuilt with the current feature set. `geographic_inconsistency` is not an input on any of the six saved pipelines (21 inputs each). `alert_reasons` has 39 geography rows, all `observable_evidence`, and 0 `model_contribution` rows.
+
+Measured queue: random forest after augmentation, validation F1 0.94, threshold 0.4394141951365077, 93 alerts on 20,000 stratified test rows, 0 cases. Book counts remain 5,000 customers, 100,000 transactions, and 500 confirmed-fraud labels.
+
+R-01 is mitigated. R-02 and R-03 stay open and block hosting. Medium items R-08, R-09, the nbconvert advisory, and the gitignore exception for `reports/release_validation/` stay deferred. Recommendation: **GO** to begin 6C planning when the developer approves. Do not provision, deploy, or publish.

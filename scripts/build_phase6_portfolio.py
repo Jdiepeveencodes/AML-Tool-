@@ -266,7 +266,7 @@ _FINDINGS = """### Findings
 2. Every channel appears on both legitimate and confirmed-fraud activity. Wire has the highest confirmed share because several typologies concentrate there, not because a wire is itself a label.
 3. Phase 3 stores **2,000** augmentation rows. Confirmed examples append to training only. Suspected mule rows stay out of the binary matrix.
 4. Isolation Forest, logistic regression, and random forest are compared before and after augmentation on the same held-out folds. Classifier scores are uncalibrated.
-5. The Phase 4 queue selected **logistic regression before augmentation** from validation F1 and wrote **109** alerts on the stratified test fold, with separate classifier, anomaly, and evidence-point scores plus SHAP/observable reason codes.
+5. The queue selected **random forest after augmentation** from validation F1 and wrote **93** alerts on the stratified test fold, with separate classifier, anomaly, and evidence-point scores plus SHAP/observable reason codes. Geographic inconsistency is observable evidence only.
 6. Cases and dispositions stay empty until an investigator acts. The Streamlit console and workflow API require a rationale before disposition.
 
 ### Limitations
@@ -294,12 +294,18 @@ def _write_screenshots() -> list[str]:
     written: list[str] = []
 
     daily = overview.daily_activity.copy()
+    confirmed = analytics.daily_activity.copy()
     fig, ax1 = plt.subplots(figsize=(11, 4.5), facecolor="#0a0e14")
     ax1.set_facecolor("#121821")
     ax1.plot(daily["day"], daily["transactions"], color="#4f8cff", label="Transactions")
     ax1.set_ylabel("Transactions", color="#e8eef6")
     ax2 = ax1.twinx()
-    ax2.plot(daily["day"], daily["confirmed_fraud"], color="#ef6b6b", label="Confirmed fraud")
+    ax2.plot(
+        confirmed["day"],
+        confirmed["confirmed_fraud"],
+        color="#ef6b6b",
+        label="Confirmed fraud",
+    )
     ax2.set_ylabel("Confirmed fraud", color="#e8eef6")
     ax1.set_title("Daily activity and confirmed fraud", color="#e8eef6")
     ax1.tick_params(colors="#93a0b4")

@@ -30,7 +30,7 @@ def test_coursera_notebook_is_executed_with_required_sections() -> None:
     assert any(block for block in outputs)
     blob = NOTEBOOK.read_text(encoding="utf-8")
     assert "100000" in blob or "100,000" in blob
-    assert "109" in blob
+    assert "93" in blob
     assert not re.search(r"@sentinel-community\.test", blob)
     assert "555-010" not in blob
 
@@ -40,7 +40,8 @@ def test_evaluation_report_and_screenshots_avoid_pii() -> None:
     report = REPORT.read_text(encoding="utf-8")
     assert "100,000" in report
     assert "2,000" in report
-    assert "109" in report
+    assert "93" in report
+    assert "random forest" in report.lower()
     assert "logistic regression" in report.lower()
     assert "disposition" in report.lower()
     assert "@sentinel-community.test" not in report

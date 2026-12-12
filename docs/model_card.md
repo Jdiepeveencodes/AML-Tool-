@@ -56,7 +56,7 @@ Categorical inputs: channel, transaction type, and direction.
 
 Excluded from model inputs: customer id, account id, name, email, phone, street, segment, city, state, region, postal code, raw location fields, label fields, disposition, and case id. Segment is omitted because the student and affluent labels can stand in for age and income. Raw geography is omitted. `geographic_inconsistency` is computed for investigators and operational evidence points but is **not** passed to Isolation Forest, logistic regression, or the random forest, because it concentrates on confirmed-fraud rows in this simulator. Elder exploitation is a phone-change and wire pattern. There is no age field. Labels are joined only to build `y`. They are not model inputs.
 
-After changing the model input set, regenerate `reports/model/metrics.json` with `python -m sentinel.ml.train --profile baseline` before treating the tables below as current.
+After changing the model input set, regenerate `reports/model/metrics.json` with `python -m sentinel.ml.train --profile baseline` before treating the tables below as current. The tables below are that regeneration, run on 2026-12-12 for Phase 6B.1. Each saved pipeline lists 21 inputs. None of them is `geographic_inconsistency`.
 
 ## Model settings
 
@@ -76,9 +76,9 @@ Untouched 20,000-row test fold. Positive count is 100, so precision at K uses K 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | AP | FPR | Alerts | TP | FP | FN | TN | Fraud value (cents) | P@100 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Majority | 0.995000 | 0.000000 | 0.000000 | 0.000000 | undefined | 0.005000 | 0.000000 | 0 | 0 | 0 | 100 | 19900 | 0 | 0.000000 |
-| Isolation Forest | 0.994300 | 0.431373 | 0.440000 | 0.435644 | 0.960354 | 0.377414 | 0.002915 | 102 | 44 | 58 | 56 | 19842 | 2,064,200 | 0.440000 |
-| Logistic regression | 0.999450 | 0.908257 | 0.990000 | 0.947368 | 0.999241 | 0.956784 | 0.000503 | 109 | 99 | 10 | 1 | 19890 | 3,170,500 | 0.930000 |
-| Random forest | 0.999550 | 0.978947 | 0.930000 | 0.953846 | 0.999988 | 0.997510 | 0.000101 | 95 | 93 | 2 | 7 | 19898 | 3,157,300 | 0.980000 |
+| Isolation Forest | 0.988700 | 0.191176 | 0.390000 | 0.256579 | 0.943295 | 0.207401 | 0.008291 | 204 | 39 | 165 | 61 | 19735 | 2,234,800 | 0.300000 |
+| Logistic regression | 0.998300 | 0.830000 | 0.830000 | 0.830000 | 0.993669 | 0.870917 | 0.000854 | 100 | 83 | 17 | 17 | 19883 | 2,941,700 | 0.830000 |
+| Random forest | 0.999100 | 0.945652 | 0.870000 | 0.906250 | 0.996670 | 0.933012 | 0.000251 | 92 | 87 | 5 | 13 | 19895 | 3,056,700 | 0.910000 |
 
 Majority ROC-AUC is undefined because every score is the same. Its accuracy is 0.995 because 100 of 20,000 rows are confirmed fraud.
 
@@ -87,11 +87,11 @@ Majority ROC-AUC is undefined because every score is the same. Its accuracy is 0
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | AP | FPR | Alerts | TP | FP | FN | TN | Fraud value (cents) | P@100 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Majority | 0.995000 | 0.000000 | 0.000000 | 0.000000 | undefined | 0.005000 | 0.000000 | 0 | 0 | 0 | 100 | 19900 | 0 | 0.000000 |
-| Isolation Forest | 0.995550 | 0.561798 | 0.500000 | 0.529101 | 0.970818 | 0.527711 | 0.001960 | 89 | 50 | 39 | 50 | 19861 | 2,211,800 | 0.510000 |
-| Logistic regression | 0.999400 | 0.931373 | 0.950000 | 0.940594 | 0.999145 | 0.968314 | 0.000352 | 102 | 95 | 7 | 5 | 19893 | 3,143,900 | 0.940000 |
-| Random forest | 0.999450 | 0.958763 | 0.930000 | 0.944162 | 0.999974 | 0.994690 | 0.000201 | 97 | 93 | 4 | 7 | 19896 | 3,120,500 | 0.960000 |
+| Isolation Forest | 0.993500 | 0.372881 | 0.440000 | 0.403670 | 0.954159 | 0.388002 | 0.003719 | 118 | 44 | 74 | 56 | 19826 | 2,363,200 | 0.420000 |
+| Logistic regression | 0.997500 | 0.745098 | 0.760000 | 0.752475 | 0.988187 | 0.792816 | 0.001307 | 102 | 76 | 26 | 24 | 19874 | 2,852,100 | 0.760000 |
+| Random forest | 0.999150 | 0.946237 | 0.880000 | 0.911917 | 0.996356 | 0.937354 | 0.000251 | 93 | 88 | 5 | 12 | 19895 | 3,048,100 | 0.920000 |
 
-On this split, augmentation raised Isolation Forest test F1 from 0.435644 to 0.529101 and lowered logistic-regression F1 from 0.947368 to 0.940594 and random-forest F1 from 0.953846 to 0.944162. The supervised models were already near the ceiling of this book before the extra rows were added.
+On this split, augmentation raised Isolation Forest test F1 from 0.256579 to 0.403670 and random-forest F1 from 0.906250 to 0.911917. It lowered logistic-regression F1 from 0.830000 to 0.752475.
 
 ## Chronological test results
 
@@ -102,24 +102,24 @@ Additional evaluation on the latest 20,000 transactions (112 confirmed). Precisi
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | AP | FPR | Alerts | TP | FP | FN | TN | Fraud value (cents) | P@112 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Majority | 0.994400 | 0.000000 | 0.000000 | 0.000000 | undefined | 0.005600 | 0.000000 | 0 | 0 | 0 | 112 | 19888 | 0 | 0.000000 |
-| Isolation Forest | 0.992150 | 0.374302 | 0.598214 | 0.460481 | 0.969492 | 0.523744 | 0.005632 | 179 | 67 | 112 | 45 | 19776 | 2,085,800 | 0.544643 |
-| Logistic regression | 0.998250 | 0.776978 | 0.964286 | 0.860558 | 0.999724 | 0.956235 | 0.001559 | 139 | 108 | 31 | 4 | 19857 | 2,918,500 | 0.830357 |
-| Random forest | 0.999650 | 0.972973 | 0.964286 | 0.968610 | 0.999948 | 0.993731 | 0.000151 | 111 | 108 | 3 | 4 | 19885 | 2,940,900 | 0.973214 |
+| Isolation Forest | 0.989750 | 0.248649 | 0.410714 | 0.309765 | 0.951147 | 0.266084 | 0.006989 | 185 | 46 | 139 | 66 | 19749 | 1,611,200 | 0.348214 |
+| Logistic regression | 0.997450 | 0.740157 | 0.839286 | 0.786611 | 0.993859 | 0.841280 | 0.001659 | 127 | 94 | 33 | 18 | 19855 | 2,680,100 | 0.821429 |
+| Random forest | 0.998800 | 0.879310 | 0.910714 | 0.894737 | 0.997035 | 0.927292 | 0.000704 | 116 | 102 | 14 | 10 | 19874 | 2,850,900 | 0.901786 |
 
 ### After adding 1,750 confirmed rows to training
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | AP | FPR | Alerts | TP | FP | FN | TN | Fraud value (cents) | P@112 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Majority | 0.994400 | 0.000000 | 0.000000 | 0.000000 | undefined | 0.005600 | 0.000000 | 0 | 0 | 0 | 112 | 19888 | 0 | 0.000000 |
-| Isolation Forest | 0.992750 | 0.403509 | 0.616071 | 0.487633 | 0.975907 | 0.590463 | 0.005129 | 171 | 69 | 102 | 43 | 19786 | 2,119,400 | 0.562500 |
-| Logistic regression | 0.998500 | 0.841667 | 0.901786 | 0.870690 | 0.999800 | 0.965104 | 0.000955 | 120 | 101 | 19 | 11 | 19869 | 2,801,300 | 0.883929 |
-| Random forest | 0.998950 | 0.858268 | 0.973214 | 0.912134 | 0.999274 | 0.977125 | 0.000905 | 127 | 109 | 18 | 3 | 19870 | 2,944,900 | 0.937500 |
+| Isolation Forest | 0.993350 | 0.411765 | 0.437500 | 0.424243 | 0.960888 | 0.482784 | 0.003520 | 119 | 49 | 70 | 63 | 19818 | 1,996,200 | 0.437500 |
+| Logistic regression | 0.996900 | 0.701613 | 0.776786 | 0.737288 | 0.989875 | 0.796728 | 0.001860 | 124 | 87 | 37 | 25 | 19851 | 2,594,300 | 0.767857 |
+| Random forest | 0.997800 | 0.746377 | 0.919643 | 0.824000 | 0.996167 | 0.920995 | 0.001760 | 138 | 103 | 35 | 9 | 19853 | 2,874,900 | 0.910714 |
 
-On this split, augmentation raised Isolation Forest F1 from 0.460481 to 0.487633 and logistic-regression F1 from 0.860558 to 0.870690. Random-forest F1 fell from 0.968610 to 0.912134.
+On this split, augmentation raised Isolation Forest F1 from 0.309765 to 0.424243. Logistic-regression F1 fell from 0.786611 to 0.737288, and random-forest F1 fell from 0.894737 to 0.824000.
 
 ## Alert queue
 
-The baseline queue uses the supervised model with the best stratified validation F1: logistic regression fit before augmentation. The validation F1 stored for that model is 0.99, and the validation threshold is 0.9308466056539767. On the 20,000-row stratified test fold this threshold flags 109 transactions, the same count as the test alert volume in the comparison above. Isolation Forest from the same stage supplies the anomaly score. Evidence points are a separate 0–100 scale. Details are in `docs/investigation_workflow.md`.
+The baseline queue uses the supervised model with the best stratified validation F1: random forest fit after augmentation. The validation F1 stored for that model is 0.94, and the validation threshold is 0.4394141951365077. On the 20,000-row stratified test fold this threshold flags 93 transactions, the same count as the test alert volume in the comparison above. Isolation Forest from the same stage supplies the anomaly score. Evidence points are a separate 0–100 scale. Details are in `docs/investigation_workflow.md`.
 
 ## Ethical considerations
 
@@ -129,9 +129,9 @@ See `docs/governance.md`. A false positive is a customer-harm outcome even in a 
 
 - The data are synthetic. Opening balances are simplified so posting can be reconciled. These metrics do not measure a live bank.
 - Confirmed fraud is 0.50% of the book by design. Majority accuracy of 0.995 on the stratified test is the class mix, not detection.
-- Random-forest ROC-AUC of 0.999988 before augmentation means the simulator's typology rules are easy to separate from ordinary activity in this feature set. Both classes still share channels. The overlap is incomplete: Phase 2 measured a posted-debit median of 3,386 cents for legitimate rows and 19,200 cents for confirmed fraud.
+- Random-forest ROC-AUC of 0.996670 before augmentation means the simulator's typology rules are easy to separate from ordinary activity in this feature set. Both classes still share channels. The overlap is incomplete: Phase 2 measured a posted-debit median of 3,386 cents for legitimate rows and 19,200 cents for confirmed fraud.
 - Each augmented account is posted with `post_ledger` from a 1,000,000-cent opening balance. Labeled rows see the balance after their own prior debits. History length, tenure, and clock time vary across examples.
-- Augmentation did not improve the stratified supervised models. It improved the anomaly model on both splits and the chronological logistic regression.
-- Isolation Forest contamination follows the training positive rate. Its score is an anomaly ranking. On the stratified test, precision at the validation F1 threshold is 0.431373 before augmentation and 0.561798 after.
+- On the stratified split, augmentation improved Isolation Forest and, slightly, the random forest. It lowered logistic regression. On the chronological split it improved Isolation Forest and lowered both supervised models.
+- Isolation Forest contamination follows the training positive rate. Its score is an anomaly ranking. On the stratified test, precision at the validation F1 threshold is 0.191176 before augmentation and 0.372881 after.
 - The 90-day window cannot show drift.
-- Phase 4 wrote 109 baseline alerts with SHAP and observable reason codes. Cases and dispositions stay empty until an investigator opens a case in the Phase 5 console or through the workflow API. The Coursera notebook remains Phase 6.
+- The 6B.1 queue wrote 93 baseline alerts with SHAP and observable reason codes. `geographic_inconsistency` appears only as observable evidence. Cases and dispositions stay empty until an investigator opens a case in the operations console or through the workflow API.

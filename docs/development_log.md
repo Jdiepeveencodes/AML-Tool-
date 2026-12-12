@@ -1023,3 +1023,58 @@ Recommendation: **CONDITIONAL GO** for 6B.1. High: stored models still include `
 
 Recommended commit message: `Add Phase 6B release audit and release-management tracker`.
 
+## Phase 6B.1 — Remediation and regression — 2026-12-12
+
+Developer moved to the next phase after the 6B gate. Scope is 6B.1 only. 6C was not started. Nothing was deployed.
+
+### Plan
+
+1. Turn the 6B findings into tasks. Fix the high artifact defect. Leave medium items and hosting blockers documented.
+2. Regenerate the seed-42 baseline book, retrain, and rebuild the queue so stored pipelines match the source feature set.
+3. Copy the new measured figures into the model card, workflow, evaluation report, and notebook findings.
+4. Re-run lint and pytest. Recommend a release-candidate version and stop.
+
+### Completed
+
+- `python -m sentinel.data.generate --profile baseline --skip-csv` wrote 5,000 customers, 100,000 transactions, and 500 confirmed-fraud labels.
+- `python -m sentinel.ml.train --profile baseline` completed. Each of the six saved pipelines has 21 inputs and none is `geographic_inconsistency`.
+- `python -m sentinel.risk.queue --profile baseline` wrote 93 alerts, 0 cases. Selected model: random forest after augmentation, validation F1 0.94, threshold 0.4394141951365077.
+- Geography reasons on that queue: 39 `observable_evidence`, 0 `model_contribution`.
+- `test_shap_names_the_separating_feature_as_a_model_contribution` now locks an empty SHAP group for geography.
+- Recommended candidate version: 0.2.0rc1. Package version in `pyproject.toml` remains 0.1.0 until the candidate is accepted.
+
+### Deferred
+
+- REL-006: `reports/**` stays gitignored. Measured summaries are in `docs/`.
+- R-08 alerted-value KPI, R-09 AppTest gap, and the nbconvert 7.16.6 advisory were not changed.
+- R-02 shared SQLite and R-03 missing committed artifacts remain high hosting blockers for 6C. They are accepted as out of 6B.1, and they still block a public demo.
+
+### Acceptance (6B.1)
+
+| Criterion | Status |
+|---|---|
+| No unresolved critical findings | Met (none found in 6B) |
+| No unresolved high findings without explicit risk acceptance | Met. R-01 mitigated. R-02 and R-03 explicitly left for 6C and block hosting |
+| Core investigation workflow re-verified | Met by the existing lifecycle tests plus a fresh queue with 0 cases |
+| Dataset integrity and model metrics re-checked | Met. Counts match the design targets. Card figures were copied from this run |
+| Security findings rechecked | Met. No secrets added. Geography is evidence-only in the new artifacts. Hosting isolation is still open |
+| Release candidate version recommended | Met. 0.2.0rc1 |
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+61 passed, 2 warnings in 12.92s
+```
+
+The portfolio notebook was executed again and the aggregate screenshots were rewritten from this book. The daily chart reads confirmed fraud from the analytics query, because overview daily activity no longer carries that series.
+
+### Recommendation
+
+**GO** to begin Phase 6C planning when the developer approves it. Do not provision, deploy, or publish.
+
+Recommended commit message: `Retrain the baseline queue without geography in the model`.
+

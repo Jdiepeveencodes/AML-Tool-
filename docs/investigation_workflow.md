@@ -6,25 +6,25 @@ Phase 4 scores the untouched stratified test fold and stores alerts. It does not
 
 ```text
 python -m sentinel.risk.queue --profile baseline
-alerts_generated {"alert_count": 109, "model_name": "logistic_regression", "model_stage": "before_augmentation", "profile": "baseline", "test_rows": 20000}
+alerts_generated {"alert_count": 93, "model_name": "random_forest", "model_stage": "after_augmentation", "profile": "baseline", "test_rows": 20000}
 ```
 
-`reports/model/queue.json` is gitignored. The database is gitignored. After that command the baseline book had 109 open alerts, 0 cases, 0 notes, and 0 evidence rows.
+`reports/model/queue.json` is gitignored. The database is gitignored. After the 2026-12-12 Phase 6B.1 rebuild the baseline book had 93 open alerts, 0 cases, 0 notes, and 0 evidence rows.
 
 ## Model choice
 
 The queue reads `reports/model/metrics.json` and chooses among logistic regression and random forest, before and after augmentation, using validation only. The rule is maximum validation F1, then higher precision, then fewer alerts, then the model fit before augmentation, then logistic regression. Test metrics are not read.
 
-On the baseline book that choice is logistic regression before augmentation. Its stored validation F1 is 0.99. Its validation threshold is 0.9308466056539767. The test fold has 20,000 rows, and 109 of them meet the threshold. That is the same alert volume recorded for this model in `docs/model_card.md`.
+On the 6B.1 baseline book that choice is random forest after augmentation. Its stored validation F1 is 0.94. Its validation threshold is 0.4394141951365077. The test fold has 20,000 rows, and 93 of them meet the threshold. That is the same alert volume recorded for this model in `docs/model_card.md`.
 
 ## Three scores
 
 Each alert has three rows in `alert_scores`:
 
-| Kind | Baseline range on the 109 alerts | Meaning |
+| Kind | Baseline range on the 93 alerts | Meaning |
 |---|---|---|
-| `classifier_score` | 0.950301 to 1.0 | Uncalibrated logistic score. Not a confirmed-fraud probability. |
-| `anomaly_score` | -0.163282 to 0.060126 | Isolation Forest score from the same stage. Higher means more anomalous. |
+| `classifier_score` | 0.440689 to 1.0 | Uncalibrated random-forest score. Not a confirmed-fraud probability. |
+| `anomaly_score` | -0.100879 to 0.096321 | Isolation Forest score from the same stage. Higher means more anomalous. |
 | `operational_risk_score` | 0 to 80 | Integer evidence points. Not a model probability. |
 
 Evidence points use a fixed policy, not a fit on labels:
@@ -43,19 +43,19 @@ The total is capped at 100. Priority bands, applied when a person opens a case, 
 
 ## Reason codes
 
-SHAP contributions use the logistic model against the transformed origin: numeric features at their training means, and categories turned off. A positive group sum is stored as `model_contribution`. A flag or threshold that is actually true is stored as `observable_evidence`, with a null contribution. The same code can appear twice, once for each source. Geographic inconsistency has no SHAP group because it is excluded from model inputs; it can still appear as observable evidence.
+SHAP contributions for this queue use the selected random forest and the tree explainer's own baseline. A positive group sum is stored as `model_contribution`. A flag or threshold that is actually true is stored as `observable_evidence`, with a null contribution. The same code can appear twice, once for each source. Geographic inconsistency has no SHAP group because it is excluded from model inputs; it can still appear as observable evidence.
 
-Baseline counts on the 109 alerts:
+Baseline counts on the 93 alerts:
 
 | Code | Observable evidence | Model contribution |
 |---|---:|---:|
-| Unfamiliar device | 72 | 72 |
-| Amount deviation | 63 | 81 |
-| Unusual frequency | 0 | 74 |
-| Unfamiliar counterparty | 49 | 49 |
-| Geographic inconsistency | 50 | 50 |
+| Unfamiliar device | 62 | 63 |
+| Amount deviation | 61 | 82 |
+| Unusual frequency | 0 | 3 |
+| Unfamiliar counterparty | 50 | 50 |
+| Geographic inconsistency | 39 | 0 |
 | Recent profile change | 30 | 30 |
-| Amount relative to balance | 0 | 33 |
+| Amount relative to balance | 0 | 73 |
 
 Unusual frequency and amount relative to balance did not meet the fixed observable rules on these alerts. Their model-contribution counts come from SHAP on the related numeric features. Those rows are model contributions, not investigator conclusions.
 

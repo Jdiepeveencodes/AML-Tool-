@@ -27,22 +27,22 @@ Selected queue model from validation only:
 
 | Field | Measured value |
 |---|---|
-| Model | Logistic regression |
-| Stage | Before augmentation |
-| Validation F1 | 0.99 |
-| Validation threshold | 0.9308466056539767 |
+| Model | Random forest |
+| Stage | After augmentation |
+| Validation F1 | 0.94 |
+| Validation threshold | 0.4394141951365077 |
 | Stratified test rows | 20,000 |
-| Alerts written | 109 |
+| Alerts written | 93 |
 
 Classifier scores on those alerts are uncalibrated. Isolation Forest supplies a separate anomaly score. Observable evidence contributes integer operational points from 0 to 100. None of those scores is a disposition.
 
-Representative stratified test F1 values are recorded in `docs/model_card.md`. On this simulator, supervised models are near the ceiling before augmentation; Isolation Forest improves with the extra training rows. Those numbers describe the synthetic generator, not live bank difficulty.
+Representative stratified test F1 values are recorded in `docs/model_card.md`. On this simulator, supervised test F1 is high before augmentation. Isolation Forest improves with the extra training rows, and the stratified random forest improves slightly. Logistic regression does not. Those numbers describe the synthetic generator, not live bank difficulty.
 
 ## Investigation workload
 
 | Measure | Value |
 |---|---:|
-| Open alerts after the baseline queue | 109 |
+| Open alerts after the baseline queue | 93 |
 | Cases opened by the automatic queue | 0 |
 | Dispositions created by the automatic queue | 0 |
 | Account restrictions | None |
@@ -54,7 +54,7 @@ Reason codes attach as `observable_evidence` or `model_contribution`. Model cont
 
 1. Class imbalance is extreme by design. Accuracy alone is not a useful operating metric.
 2. Channel overlap exists, but wire concentrates several confirmed typologies, so channel share must be read with counts.
-3. Alert volume at the validation-selected threshold is modest (109 / 20,000 test rows) because the simulator is separable and the threshold is high.
+3. Alert volume at the validation-selected threshold is modest (93 / 20,000 test rows) because the simulator is separable and the threshold is high.
 4. Human review remains mandatory before any disposition.
 
 ## Demonstration materials

@@ -126,7 +126,7 @@ Screenshots: `02-alert-queue.png`, `02b-alert-queue-open-case.png`
 4. **Primary action is at the bottom**, after the reason chart, as a selectbox of numeric alert ids. Investigators cannot act from the highlighted row.
 5. **KPI row is model metadata**, not workload (109 alerts, `logistic_regression`, `before_augmentation`, 0.9308). Useful, but snake_case stage names read as dump labels.
 6. **Reason codes repeat** (`amount_deviation` as both model contribution and observable evidence). The distinction is correct in data and in the expander, but the table does not label the two sources for a first-time viewer.
-7. Live reason table still lists `geographic_inconsistency` under `model_contribution`. After the ethics change, geography is evidence-only. That is a **stale queue artifact**, not a UI bug; regenerating the queue is a data step, not a presentation step.
+7. Live reason table still lists `geographic_inconsistency` under `model_contribution`. After the ethics change, geography is evidence-only. That is a **stale queue artifact**, not a UI bug; regenerating the queue is a data step, not a presentation step. Phase 6B.1 regenerated that queue on 2026-12-12: a fresh book has 39 observable geography reasons and 0 geography `model_contribution` rows. The 6A.5 stills predate that rebuild.
 
 ### 4.3 Investigation workspace
 

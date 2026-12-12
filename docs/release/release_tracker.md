@@ -1,6 +1,6 @@
 # Release tracker
 
-**Overall:** 6B audit complete, awaiting developer gate. Later phases NOT STARTED. Only VERIFIED counts.
+**Overall:** 6B.1 remediation complete, awaiting developer approval before 6C. Later phases NOT STARTED. Only VERIFIED counts.
 
 Progress (task counts, not story points):
 
@@ -8,14 +8,14 @@ Progress (task counts, not story points):
 |---|---:|---:|---:|
 | Release infra | 6 | 5 | 1 |
 | 6B | 12 | 12 | 0 |
-| 6B.1 | 4 | 0 | 4 |
+| 6B.1 | 4 | 4 | 0 |
 | 6C | 10 | 0 | 10 |
 | 6C.1 | 5 | 0 | 5 |
 | 6D | 10 | 0 | 10 |
 | 6D.1 | 7 | 0 | 7 |
 | 6E | 5 | 0 | 5 |
 | Final | 1 | 0 | 1 |
-| **All** | **60** | **17** | **43** |
+| **All** | **60** | **21** | **39** |
 
 Statuses: NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · VERIFIED · FAILED · DEFERRED
 
@@ -49,14 +49,14 @@ Statuses: NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · VERIFIED · FA
 
 Acceptance for each 6B task: the named deliverable exists, numbers come from executed commands or SQL, and status is not PARTIAL counted as VERIFIED.
 
-## Phase 6B.1 (blocked on 6B gate)
+## Phase 6B.1
 
-| ID | Description | Priority | Deps | Status |
-|---|---|---|---|---|
-| 6B1-01 | Remediation planning from findings | High | 6B-12 | NOT STARTED |
-| 6B1-02 | Corrective implementation | High | 6B1-01 | NOT STARTED |
-| 6B1-03 | Regression testing | High | 6B1-02 | NOT STARTED |
-| 6B1-04 | Release candidate package | High | 6B1-03 | NOT STARTED |
+| ID | Description | Priority | Deps | Status | Evidence |
+|---|---|---|---|---|---|
+| 6B1-01 | Remediation planning from findings | High | 6B-12 | VERIFIED | `docs/development_log.md` Phase 6B.1 |
+| 6B1-02 | Corrective implementation | High | 6B1-01 | VERIFIED | Retrain and queue rebuild; R-01 mitigated |
+| 6B1-03 | Regression testing | High | 6B1-02 | VERIFIED | `ruff` clean; `pytest` 61 passed |
+| 6B1-04 | Release candidate package | High | 6B1-03 | VERIFIED | `docs/release/release_notes.md` 0.2.0rc1 |
 
 ## Phase 6C (blocked on 6B.1)
 
@@ -128,8 +128,7 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 
 ## Publication blockers (current)
 
-1. 6B audit not yet VERIFIED.
+1. Developer has not approved the 6B.1 gate, so 6C has not started.
 2. Shared SQLite is unsafe for public multi-visitor use (R-02).
 3. Gitignored models/DB/reports block a naive GitHub-to-host deploy (R-03).
-4. Geography-as-model-contribution in stored queue (R-01).
-5. No authorization to push, deploy, or post.
+4. No authorization to deploy or post.

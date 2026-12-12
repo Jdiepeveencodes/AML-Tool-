@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from sentinel.data.constants import REASON_GEOGRAPHY
 from sentinel.exceptions import WorkflowError
 from sentinel.features.point_in_time import (
     DIAGNOSTIC_COLUMNS,
@@ -13,7 +14,7 @@ from sentinel.features.point_in_time import (
 )
 from sentinel.investigations.workflow import validate_transition
 from sentinel.ml.train import _fit_pipeline
-from sentinel.risk.explain import explain_frame
+from sentinel.risk.explain import REASON_FEATURES, explain_frame
 from sentinel.risk.reasons import operational_risk_points, priority_band
 from sentinel.risk.select import choose_alert_model
 
@@ -96,6 +97,8 @@ def test_shap_names_the_separating_feature_as_a_model_contribution() -> None:
         if item["source"] == "model_contribution"
     }
     assert contributions["unfamiliar_device"] > 0
+    assert REASON_FEATURES[REASON_GEOGRAPHY] == frozenset()
+    assert "geographic_inconsistency" not in contributions
 
 
 def _metrics(
