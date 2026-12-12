@@ -53,8 +53,11 @@ def test_alert_table_html_uses_same_tab_hyperlinks() -> None:
         {
             "alert_id": [16],
             "priority": ["high"],
-            "channel": ["wire_out"],
+            "account_id": [135],
+            "channel": ["wire"],
+            "transaction_type": ["wire_out"],
             "amount_cents": [19200],
+            "operational_risk_score": [80],
             "classifier_score": [0.950301],
             "case_id": [None],
         }
@@ -71,6 +74,14 @@ def test_alert_table_html_uses_same_tab_hyperlinks() -> None:
     assert "0.9503" in html
     assert "<script" not in html.lower()
     assert 'aria-label="Priority alerts"' in html
+    assert 'scope="col"' in html
+    assert "Synthetic account on the flagged transaction." in html
+    assert "What moved, such as a wire out or a card purchase." in html
+    assert "Observable evidence points from 0 to 100. Not a fraud probability." in html
+    assert "Uncalibrated model score. Not a probability of confirmed fraud." in html
+    assert 'role="tooltip"' in html
+    assert " hidden>" in html
+    assert "sentinel-tip--end" not in html
 
 
 def test_prepare_history_frame_signs_debits_without_dropping_direction() -> None:

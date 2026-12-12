@@ -8,6 +8,7 @@ Alert identifiers render as Markdown hyperlinks consumed via query params.
 from __future__ import annotations
 
 import json
+import re
 from html import escape
 
 import pandas as pd
@@ -82,6 +83,27 @@ COLUMN_LABELS: dict[str, str] = {
     "summary": "Summary",
     "queue_selection": "Queue selection",
     "test_fraud_value_cents": "Test fraud value",
+}
+
+# Short header descriptions. Labels stay visible; the bubble only adds meaning.
+COLUMN_HELP: dict[str, str] = {
+    "alert_id": "Identifier for this alert. Select it to open the investigation.",
+    "priority": "High, medium, or low, set from evidence points. Not a finding.",
+    "status": "Open until the alert is linked to a case.",
+    "account_id": "Synthetic account on the flagged transaction.",
+    "channel": "Payment rail, such as wire, card, or peer to peer.",
+    "transaction_type": "What moved, such as a wire out or a card purchase.",
+    "amount_usd": "Posted amount in dollars. The ledger stores cents.",
+    "operational_risk_score": (
+        "Observable evidence points from 0 to 100. Not a fraud probability."
+    ),
+    "classifier_score": "Uncalibrated model score. Not a probability of confirmed fraud.",
+    "anomaly_score": (
+        "Isolation Forest score. Higher means more unusual. Not a fraud probability."
+    ),
+    "case_id": "Case opened from this alert, when one exists.",
+    "transaction_id": "Ledger identifier of the transaction on this row.",
+    "timestamp": "When the transaction on this row was posted.",
 }
 
 INTEGER_COLUMNS = {
@@ -325,11 +347,10 @@ def build_table_html(
         wrap_style = f' style="max-height:{int(height)}px"'
     else:
         wrap_style = ""
-    headers = []
-    for column in frame.columns:
-        label = COLUMN_LABELS.get(column, column.replace("_", " ").capitalize())
-        align = ' class="num"' if _is_numeric_column(column) else ""
-        headers.append(f"<th{align}>{escape(label)}</th>")
+    headers = [
+        _header_cell(column, alt=alt, numeric=_is_numeric_column(column))
+        for column in frame.columns
+    ]
     body: list[str] = []
     for row in frame.itertuples(index=False):
         cells: list[str] = []
@@ -377,6 +398,26 @@ def render_alert_table(
             height=height,
         ),
         width="stretch",
+    )
+
+
+def _header_cell(column: str, *, alt: str, numeric: bool) -> str:
+    """Return one header cell, with a hover description when one is defined."""
+    label = COLUMN_LABELS.get(column, column.replace("_", " ").capitalize())
+    classes = "num" if numeric else ""
+    class_attr = f' class="{classes}"' if classes else ""
+    help_text = COLUMN_HELP.get(column)
+    if not help_text:
+        return f"<th{class_attr} scope=\"col\">{escape(label)}</th>"
+    tip_id = "sentinel-tip-" + re.sub(
+        r"[^a-z0-9]+", "-", f"{alt}-{column}".lower()
+    ).strip("-")
+    return (
+        f"<th{class_attr} scope=\"col\">"
+        f'<span class="sentinel-tip" tabindex="0" aria-describedby="{escape(tip_id)}">'
+        f"{escape(label)}"
+        f'<span class="sentinel-tip-bubble" role="tooltip" id="{escape(tip_id)}" hidden>'
+        f"{escape(help_text)}</span></span></th>"
     )
 
 

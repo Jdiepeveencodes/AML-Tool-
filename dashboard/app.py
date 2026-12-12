@@ -1100,9 +1100,47 @@ def _inject_style() -> None:
         .sentinel-table th {
             position: sticky;
             top: 0;
+            z-index: 2;
             background: #111827;
             color: #F1F5F9;
             font-weight: 600;
+        }
+        .sentinel-tip {
+            position: relative;
+            border-bottom: 1px dotted #94A3B8;
+            cursor: help;
+        }
+        .sentinel-tip:focus {
+            outline: 2px solid #38BDF8;
+            outline-offset: 2px;
+        }
+        .sentinel-tip-bubble {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+        }
+        #sentinel-header-bubble {
+            position: fixed;
+            z-index: 100000;
+            width: max-content;
+            max-width: 16rem;
+            padding: 0.35rem 0.5rem;
+            background: #0F172A;
+            color: #F8FAFC;
+            border: 1px solid #64748B;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 400;
+            line-height: 1.35;
+            white-space: normal;
+            text-align: left;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+            pointer-events: none;
+        }
+        #sentinel-header-bubble[hidden] {
+            display: none;
         }
         .sentinel-table td.num,
         .sentinel-table th.num {
@@ -1137,6 +1175,66 @@ def _inject_style() -> None:
               new URL(anchor.getAttribute("href"), window.location.href).toString()
             );
           }, true);
+
+          const bubble = document.createElement("div");
+          bubble.id = "sentinel-header-bubble";
+          bubble.hidden = true;
+          document.body.appendChild(bubble);
+
+          const placeBubble = (tip) => {
+            const source = tip.querySelector(".sentinel-tip-bubble");
+            if (!source) {
+              return;
+            }
+            bubble.textContent = source.textContent;
+            bubble.hidden = false;
+            const rect = tip.getBoundingClientRect();
+            const margin = 8;
+            const width = bubble.offsetWidth;
+            const height = bubble.offsetHeight;
+            let left = rect.left;
+            if (left + width > window.innerWidth - margin) {
+              left = window.innerWidth - margin - width;
+            }
+            left = Math.max(margin, left);
+            let top = rect.bottom + 6;
+            if (top + height > window.innerHeight - margin) {
+              top = Math.max(margin, rect.top - height - 6);
+            }
+            bubble.style.left = `${left}px`;
+            bubble.style.top = `${top}px`;
+          };
+          const hideBubble = () => {
+            bubble.hidden = true;
+          };
+          document.addEventListener("pointerover", (event) => {
+            const tip = event.target.closest?.(".sentinel-tip");
+            if (tip) {
+              placeBubble(tip);
+            }
+          });
+          document.addEventListener("pointerout", (event) => {
+            const tip = event.target.closest?.(".sentinel-tip");
+            if (!tip) {
+              return;
+            }
+            const next = event.relatedTarget?.closest?.(".sentinel-tip");
+            if (next !== tip) {
+              hideBubble();
+            }
+          });
+          document.addEventListener("focusin", (event) => {
+            const tip = event.target.closest?.(".sentinel-tip");
+            if (tip) {
+              placeBubble(tip);
+            }
+          });
+          document.addEventListener("focusout", (event) => {
+            const tip = event.target.closest?.(".sentinel-tip");
+            if (tip) {
+              hideBubble();
+            }
+          });
         })();
         </script>
         """,

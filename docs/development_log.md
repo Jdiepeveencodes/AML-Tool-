@@ -1400,3 +1400,14 @@ Stop. Do not submit the notebook. Do not post the canceled LinkedIn drafts. The 
 
 Recommended commit message: `Cancel the LinkedIn package and execute the Coursera notebook`.
 
+## Alert header descriptions
+
+Alert table headers keep their labels and add a short description on hover or keyboard focus. Account, type, evidence points, and classifier score are included, along with the other alert columns. Evidence points stay 0–100 observable points. The classifier score stays an uncalibrated model score. Neither is a confirmed-fraud probability. Columns without a written description, such as the analytics tables, stay plain headers.
+
+```text
+pytest -q
+72 passed, 2 warnings in 13.56s
+```
+
+The two warnings are the existing SQLAlchemy datetime-adapter deprecation.
+
