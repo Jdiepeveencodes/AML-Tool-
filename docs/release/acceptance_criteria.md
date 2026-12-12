@@ -42,6 +42,15 @@ Only `VERIFIED` tracker tasks count. Source existence is not proof.
 - Session isolation tested or marked NOT TESTED.
 - No sensitive information exposed.
 
-## Phase 6D / 6D.1 / 6E / final
+## Phase 6D
+
+- Proposed repository name checked and recorded. The live repository is not renamed.
+- Description drafted. The live GitHub description is not changed.
+- README states measured figures and the synthetic-data limitation.
+- Architecture, model card, case studies, demo script, and media index exist, and the cited figures match `metrics.json`, `queue.json`, or the baseline book.
+- Case studies omit names, emails, and phone numbers, and do not assign a ground-truth label to a single alert.
+- Release notes include a draft GitHub release. No GitHub Release is created.
+
+## Phase 6D.1 / 6E / final
 
 See `docs/release/master_release_plan.md` gates. Do not start these until the prior gate is approved.

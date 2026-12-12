@@ -4,6 +4,8 @@
 
 Phase 3 training and the Phase 4 alert queue have been run on the baseline book (seed 42, scikit-learn 1.9.1, 100 trees). Training metrics below are copied from `reports/model/metrics.json` after `python -m sentinel.ml.train --profile baseline --n-estimators 100`. Queue figures are copied from `reports/model/queue.json` after `python -m sentinel.risk.queue --profile baseline`. Those files and the fitted pipelines under `reports/model/models/` are gitignored. This card is an educational record of a fictional book. It is not a production fraud system, and it does not authorize a customer decision.
 
+Re-read on 2026-12-12 for Phase 6D, from the same files, without retraining: stratified random forest after augmentation, validation F1 0.94, threshold 0.4394141951365077, test alert volume 93, test F1 0.911917, confusion matrix 88 true positives, 5 false positives, 12 false negatives, 19,895 true negatives, confirmed-fraud value on true positives 3,048,100 cents. The tables below match that read.
+
 ## Intended use
 
 Compare a majority-class baseline, Isolation Forest, logistic regression, and a random forest on point-in-time features from the fictional Sentinel book. The comparison shows how class imbalance, augmentation, and the choice of split change precision, recall, and alert volume. Scores support that comparison only.

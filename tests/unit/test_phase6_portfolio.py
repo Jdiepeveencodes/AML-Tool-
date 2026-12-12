@@ -35,6 +35,26 @@ def test_coursera_notebook_is_executed_with_required_sections() -> None:
     assert "555-010" not in blob
 
 
+def test_phase_6d_portfolio_docs_use_measured_figures_and_omit_contacts() -> None:
+    identity = (ROOT / "docs" / "portfolio" / "repository_identity.md").read_text(encoding="utf-8")
+    studies = (ROOT / "docs" / "portfolio" / "case_studies.md").read_text(encoding="utf-8")
+    script = (ROOT / "docs" / "portfolio" / "demo_script.md").read_text(encoding="utf-8")
+    notes = (ROOT / "docs" / "release" / "release_notes.md").read_text(encoding="utf-8")
+    assert "sentinel-financial-crime-intelligence" in identity
+    assert "not renamed" in identity.lower() or "was not renamed" in identity.lower()
+    assert "93" in studies
+    assert "19,200" in studies
+    assert "760,000" in studies
+    assert "0.4394" in script
+    assert "100,000" in script
+    assert "no github release was created" in notes.lower()
+    assert "555-010" not in studies
+    assert "555-010" not in script
+    for text in (studies, script):
+        assert "@sentinel-community.test" not in text
+        assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
+
+
 def test_evaluation_report_and_screenshots_avoid_pii() -> None:
     assert REPORT.is_file()
     report = REPORT.read_text(encoding="utf-8")

@@ -1,6 +1,8 @@
-# Sentinel
+# SENTINEL — Financial Crime Intelligence & Investigation Platform
 
-Synthetic fraud-detection and investigation platform for **Sentinel Community Bank**, a fictional U.S. retail institution.
+Detect. Investigate. Explain.
+
+Synthetic fraud-detection and investigation platform for **Sentinel Community Bank**, a fictional U.S. retail institution. The figures below are measured on the seed-42 book. They are not live-bank performance.
 
 The bank's monitoring book mixes ordinary customer behavior with a small number of confirmed-fraud scenarios. Fraud is not marked by a single channel, amount, device, or decline reason. Confirmed fraud, legitimate activity, and suspected activity are separate labels. Suspected money mule activity and suspected money laundering are not treated as proved fraud.
 
@@ -20,6 +22,9 @@ This repository is an educational simulation. It is not production banking softw
 | 6B.1 | Retrain and rebuild the queue without geography in model artifacts | Complete |
 | 6C | Deployment preparation and demonstration sessions | Complete, not deployed |
 | 6C.1 | Live HTTPS acceptance | Checked on a temporary URL. Durable host not provisioned |
+| 6D | GitHub portfolio package | Drafted in this repository. Not published |
+
+Portfolio documents, all from the measured book: [architecture](docs/architecture.md), [model card](docs/model_card.md), [case studies](docs/portfolio/case_studies.md), [demo script](docs/portfolio/demo_script.md), and [repository identity](docs/portfolio/repository_identity.md). The proposed public name `sentinel-financial-crime-intelligence` has not been applied.
 
 Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Phase 3 trains and compares models on point-in-time features. Phase 4 scores the held-out test fold, writes alerts and reason codes, and provides the case workflow. Phase 5 is the Streamlit operations console. Phase 6 publishes the executed Coursera notebook, evaluation report, and aggregate screenshots. Measured results are in `docs/model_card.md` and `docs/investigation_workflow.md`. The queue does not assign dispositions.
 

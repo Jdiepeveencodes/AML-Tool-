@@ -1273,3 +1273,46 @@ No placeholder feature is presented as complete. The local launcher does what it
 
 Recommended commit message: `Keep demonstration copies readable only by the owner`.
 
+## Phase 6D — GitHub portfolio draft — 2026-12-12
+
+Developer said to start the next phase after the NO-GO. That approval covers a draft portfolio package only. The repository was not renamed, the live GitHub description was not changed, no GitHub Release was created, nothing was posted, and Phase 6D.1 was not started. Phase 6C.1 stays unverified.
+
+### What this phase produced
+
+- `docs/portfolio/repository_identity.md`. Proposed name `sentinel-financial-crime-intelligence`. `gh api repos/Jdiepeveencodes/sentinel-financial-crime-intelligence` returned HTTP 404. A name search returned `total_count` 0. The current repository remains private `AML-Tool-` with the existing description.
+- `docs/portfolio/case_studies.md`. Alerts 74, 28, and 19 from the baseline queue: wire $192.00 (19,200 cents, 80 evidence points), card-not-present $720.00 (72,000 cents, 50 points), mobile deposit $7,600.00 (760,000 cents, 20 points). No names, emails, phones, or per-alert ground truth.
+- `docs/portfolio/demo_script.md`. Local loopback path and the measured overview figures.
+- `docs/portfolio/media_package.md`. Index of stills already in the repository. No new screenshots.
+- README branding and links. Architecture section for the console and demonstration copies. Model card re-read against `metrics.json`: validation F1 0.94, threshold 0.4394141951365077, test alert volume 93, test F1 0.911917, confusion 88 / 5 / 12 / 19,895, true-positive value 3,048,100 cents. Draft release text in `docs/release/release_notes.md`.
+
+Hygiene: no tracked database, model binary, or private-key material.
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+70 passed, 2 warnings in 13.28s
+```
+
+The two warnings are the existing SQLAlchemy datetime-adapter deprecation. The portfolio test checks the measured figures and rejects email addresses in the case studies and demo script.
+
+### Acceptance
+
+| Criterion | Status |
+|---|---|
+| Name checked, repository not renamed | Met |
+| Description drafted, live description unchanged | Met |
+| README uses measured figures and states the limitation | Met |
+| Architecture, model card, case studies, demo script, media index | Met |
+| Case studies omit contacts and per-alert labels | Met |
+| Draft release written, no GitHub Release created | Met |
+
+### Recommendation
+
+**GO** to Phase 6D.1 only after explicit approval. Do not post. Do not publish. Do not treat 6C.1 as a verified public deployment.
+
+Recommended commit message: `Draft the portfolio package without publishing`.
+

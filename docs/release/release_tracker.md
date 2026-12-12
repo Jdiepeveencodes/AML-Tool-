@@ -1,6 +1,6 @@
 # Release tracker
 
-**Overall:** 6C.1 checked on a temporary HTTPS URL. Durable host not provisioned. 6C.1 tasks are not VERIFIED. 6D and later phases NOT STARTED. Only VERIFIED counts.
+**Overall:** 6D portfolio package drafted and not published. 6C.1 tasks are not VERIFIED. 6D.1 and later phases NOT STARTED. Only VERIFIED counts.
 
 Progress (task counts, not story points):
 
@@ -11,11 +11,11 @@ Progress (task counts, not story points):
 | 6B.1 | 4 | 4 | 0 |
 | 6C | 10 | 10 | 0 |
 | 6C.1 | 5 | 0 | 5 |
-| 6D | 10 | 0 | 10 |
+| 6D | 10 | 10 | 0 |
 | 6D.1 | 7 | 0 | 7 |
 | 6E | 5 | 0 | 5 |
 | Final | 1 | 0 | 1 |
-| **All** | **60** | **31** | **29** |
+| **All** | **60** | **41** | **19** |
 
 Statuses: NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · VERIFIED · FAILED · DEFERRED
 
@@ -83,20 +83,20 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 | 6C1-04 | Reliability (no unauthorized load test) | Medium | 6C1-01 | IMPLEMENTED | One reload returned the release metrics. The open case did not survive that reload. No load test. |
 | 6C1-05 | Public release evidence | High | 6C1-02 | IMPLEMENTED | `docs/development_log.md` Phase 6C.1 and `docs/screenshots/live_acceptance/`. 6D not started. |
 
-## Phase 6D (blocked on 6C.1)
+## Phase 6D (drafted, not published)
 
-| ID | Description | Priority | Deps | Status |
-|---|---|---|---|---|
-| 6D-01 | Repository identity / name availability | High | 6C1-05 | NOT STARTED |
-| 6D-02 | Repository description | Medium | 6D-01 | NOT STARTED |
-| 6D-03 | Repository hygiene | High | 6B-10 | NOT STARTED |
-| 6D-04 | Professional README | High | 6B-12 | NOT STARTED |
-| 6D-05 | Architecture documentation | Medium | 6B-02 | NOT STARTED |
-| 6D-06 | Verified model card | High | 6B-05 | NOT STARTED |
-| 6D-07 | Financial crime case studies | High | 6B-07 | NOT STARTED |
-| 6D-08 | Guided portfolio demonstration | Medium | 6B-07 | NOT STARTED |
-| 6D-09 | Screenshot and media package | Medium | 6C1-05 | NOT STARTED |
-| 6D-10 | GitHub release preparation (draft only) | Medium | 6D-04 | NOT STARTED |
+| ID | Description | Priority | Deps | Status | Evidence |
+|---|---|---|---|---|---|
+| 6D-01 | Repository identity / name availability | High | 6C1-05 | VERIFIED | `docs/portfolio/repository_identity.md`. Name not applied |
+| 6D-02 | Repository description | Medium | 6D-01 | VERIFIED | Draft in that file. Live GitHub description unchanged |
+| 6D-03 | Repository hygiene | High | 6B-10 | VERIFIED | No tracked database, model binary, or private key |
+| 6D-04 | Professional README | High | 6B-12 | VERIFIED | `README.md` branding and measured links |
+| 6D-05 | Architecture documentation | Medium | 6B-02 | VERIFIED | `docs/architecture.md` console and demo session section |
+| 6D-06 | Verified model card | High | 6B-05 | VERIFIED | `docs/model_card.md` re-read against `metrics.json` |
+| 6D-07 | Financial crime case studies | High | 6B-07 | VERIFIED | `docs/portfolio/case_studies.md` from the baseline queue |
+| 6D-08 | Guided portfolio demonstration | Medium | 6B-07 | VERIFIED | `docs/portfolio/demo_script.md` |
+| 6D-09 | Screenshot and media package | Medium | 6C1-05 | VERIFIED | `docs/portfolio/media_package.md` indexes existing stills |
+| 6D-10 | GitHub release preparation (draft only) | Medium | 6D-04 | VERIFIED | Draft in `docs/release/release_notes.md`. No GitHub Release |
 
 ## Phase 6D.1 (blocked on 6D)
 
@@ -131,4 +131,4 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 1. No durable host. Phase 6C.1 ran on a temporary HTTPS tunnel. Render was not provisioned, and that tunnel is not the release URL.
 2. The prebuilt book and model reports are gitignored (R-03). A clone alone cannot serve the demo.
 3. A full browser reload starts a new private copy, so an open case does not survive refresh.
-4. No authorization to post. Do not start 6D from this result.
+4. No authorization to publish the repository, rename it, or post. Phase 6D is drafted only. Do not start 6D.1.

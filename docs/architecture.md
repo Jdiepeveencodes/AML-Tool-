@@ -106,3 +106,11 @@ Phase 1 does not train a model, score alerts, open cases, explain a prediction w
 ## What Phase 6 adds
 
 `notebooks/sentinel_coursera_portfolio.ipynb` is the executed Coursera portfolio notebook. It covers exploratory analysis, the 2,000 augmentation rows, anomaly and supervised model comparison, visualization, queue findings, and limitations using measured baseline artifacts. `docs/investigation_model_evaluation_report.md` is the short investigation and model evaluation write-up. `docs/screenshots/` holds aggregate demonstration images without customer names, emails, phones, or note text. `scripts/build_phase6_portfolio.py` rebuilds the notebook outputs and screenshots.
+
+## How the console runs
+
+`python -m sentinel.launch` checks that the prebuilt book, `reports/model/metrics.json`, and `reports/model/queue.json` exist, then starts Streamlit. It does not generate data and does not train. `python -m sentinel.launch --local` binds to `127.0.0.1:8502` and sets `SENTINEL_DEMO=1`.
+
+With demonstration mode on, each browser session gets an owner-only SQLite copy of the baseline book. Cases and notes stay in that copy. The shared book and the model reports stay read-only. Reset demonstration replaces the copy. A full browser reload starts a new copy, because the session id is Streamlit session state.
+
+The book, the fitted pipelines, and `reports/**` are gitignored. A clone does not contain the snapshot the console serves.

@@ -2,7 +2,7 @@
 
 Educational simulation of a fictional bank. Target time is 3–5 minutes. Use the baseline book and the recorded Phase 4 queue. Do not file a SAR, restrict an account, or treat suspected activity as confirmed fraud. Ground-truth labels stay off the operational pages.
 
-Launch with `scripts/launch_sentinel_console.bat` or `python -m streamlit run dashboard/app.py`. Keep Profile on `baseline`.
+For a local portfolio review, launch with `scripts/launch_sentinel_local.sh` or `python -m sentinel.launch --local`. That binds to `127.0.0.1:8502` and gives the browser a private copy of the book. The Windows double-click launcher remains `scripts/launch_sentinel_console.bat`. Keep the profile on `baseline`. The guided script with the measured figures is `docs/portfolio/demo_script.md`.
 
 ## 1. Overview — operational workload
 
