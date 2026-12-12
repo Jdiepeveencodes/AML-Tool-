@@ -1400,3 +1400,17 @@ Stop. Do not submit the notebook. Do not post the canceled LinkedIn drafts. The 
 
 Recommended commit message: `Cancel the LinkedIn package and execute the Coursera notebook`.
 
+## Synthetic data lab
+
+The lab is a new entry point around the existing generator. It does not replace the seed-42 baseline and it does not change training. Exact class and typology counts use the existing largest-remainder allocator. A validated dataset id is immutable. Unsupported channel, missingness, drift, and unusual-legitimate overrides are rejected instead of being ignored. Additional training rows are recorded as excluded from the baseline count.
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+81 passed, 2 warnings in 14.81s
+```
+
+The two warnings are the existing SQLAlchemy datetime-adapter deprecation. Nine of the tests are new lab checks. The previous 72 tests still pass.
+

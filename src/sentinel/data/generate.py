@@ -54,7 +54,13 @@ class GeneratedBook:
     csv_paths: list[Path]
 
 
-def generate_book(settings: Settings, *, write_csv: bool = True) -> GeneratedBook:
+def generate_book(
+    settings: Settings,
+    *,
+    write_csv: bool = True,
+    typology_counts: dict[str, int] | None = None,
+    suspicion_counts: dict[str, int] | None = None,
+) -> GeneratedBook:
     """Generate one profile, persist it, and validate the database copy."""
     logger = configure_logging()
     log_event(
@@ -65,7 +71,12 @@ def generate_book(settings: Settings, *, write_csv: bool = True) -> GeneratedBoo
         transactions=settings.profile.n_transactions,
     )
     world = build_world(settings)
-    transactions, labels, devices, events = build_activity(settings, world)
+    transactions, labels, devices, events = build_activity(
+        settings,
+        world,
+        typology_counts=typology_counts,
+        suspicion_counts=suspicion_counts,
+    )
     opening = {
         int(row.account_id): int(row.opening_balance_cents)
         for row in world.accounts.itertuples(index=False)

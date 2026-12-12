@@ -410,10 +410,11 @@ def _label_errors(labels: pd.DataFrame) -> list[str]:
             errors.append("suspected activity must not be stored as confirmed fraud")
         if (suspected["suspicion_type"] == SUSPICION_NONE).any():
             errors.append("suspected activity needs a suspicion type")
-    present = set(confirmed["fraud_typology"].dropna().astype(str))
-    missing = [typology for typology in TYPOLOGY_ORDER if typology not in present]
-    if missing:
-        errors.append(f"confirmed fraud is missing typologies: {', '.join(missing)}")
+    if not confirmed.empty:
+        present = set(confirmed["fraud_typology"].dropna().astype(str))
+        missing = [typology for typology in TYPOLOGY_ORDER if typology not in present]
+        if missing:
+            errors.append(f"confirmed fraud is missing typologies: {', '.join(missing)}")
     binary = binary_classification_labels(labels)
     if set(binary["label_role"]) - {LABEL_LEGITIMATE, LABEL_CONFIRMED}:
         errors.append("binary population contains a non-binary label")
@@ -467,6 +468,8 @@ def _overlap_errors(
     errors: list[str] = []
     for role in (LABEL_LEGITIMATE, LABEL_CONFIRMED):
         subset = merged[merged["label_role"] == role]
+        if subset.empty and role == LABEL_CONFIRMED and settings.profile.n_confirmed_fraud == 0:
+            continue
         for column in BEHAVIORAL_INDICATORS:
             true_count = int(subset[column].sum())
             false_count = int((~subset[column].astype(bool)).sum())
@@ -482,6 +485,8 @@ def _shared_attribute_errors(transactions: pd.DataFrame, labels: pd.DataFrame) -
     fraud = merged[merged["label_role"] == LABEL_CONFIRMED]
     legit = merged[merged["label_role"] == LABEL_LEGITIMATE]
     errors: list[str] = []
+    if fraud.empty:
+        return errors
     for column in ("channel", "transaction_type", "decline_reason"):
         fraud_values = {value for value in fraud[column].dropna().astype(str) if value}
         legit_values = {value for value in legit[column].dropna().astype(str) if value}

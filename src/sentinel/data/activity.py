@@ -110,6 +110,9 @@ COVERAGE_TYPES = (
 def build_activity(
     settings: Settings,
     world: World,
+    *,
+    typology_counts: dict[str, int] | None = None,
+    suspicion_counts: dict[str, int] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Return transactions, labels, devices, and account events.
 
@@ -137,17 +140,25 @@ def build_activity(
     weights = [float(value) + 0.25 for value in rng.random(len(account_ids))]
     counts = distribute_with_minimum(profile.n_legitimate, weights, MIN_LEGIT_PER_ACCOUNT)
     count_by_account = dict(zip(account_ids, counts, strict=True))
-    fraud_types = expand_categories(
-        TYPOLOGY_WEIGHTS,
-        profile.n_confirmed_fraud,
-        TYPOLOGY_ORDER,
-        at_least_one=True,
+    fraud_types = (
+        _expand_counts(typology_counts, profile.n_confirmed_fraud, TYPOLOGY_ORDER)
+        if typology_counts is not None
+        else expand_categories(
+            TYPOLOGY_WEIGHTS,
+            profile.n_confirmed_fraud,
+            TYPOLOGY_ORDER,
+            at_least_one=True,
+        )
     )
-    suspicion_types = expand_categories(
-        SUSPICION_WEIGHTS,
-        profile.n_suspected_activity,
-        SUSPICION_ORDER,
-        at_least_one=profile.n_suspected_activity > 0,
+    suspicion_types = (
+        _expand_counts(suspicion_counts, profile.n_suspected_activity, SUSPICION_ORDER)
+        if suspicion_counts is not None
+        else expand_categories(
+            SUSPICION_WEIGHTS,
+            profile.n_suspected_activity,
+            SUSPICION_ORDER,
+            at_least_one=profile.n_suspected_activity > 0,
+        )
     )
     fraud_type_by_account = dict(zip(sorted(roles["fraud"]), fraud_types, strict=True))
     suspicion_by_account = dict(zip(sorted(roles["suspected"]), suspicion_types, strict=True))
@@ -217,6 +228,22 @@ def build_activity(
     return transactions, labels, devices, events
 
 
+def _expand_counts(counts: dict[str, int], total: int, order: tuple[str, ...]) -> list[str]:
+    """Expand an exact count map into labels. The caller owns the allocation."""
+    unknown = [key for key in counts if key not in order]
+    missing = [key for key in order if key not in counts]
+    if unknown or missing:
+        raise GenerationError("Scenario counts do not match the required categories.")
+    if any(counts[key] < 0 for key in order):
+        raise GenerationError("Scenario counts cannot be negative.")
+    expanded: list[str] = []
+    for key in order:
+        expanded.extend([key] * counts[key])
+    if len(expanded) != total:
+        raise GenerationError("Scenario counts do not match the class total.")
+    return expanded
+
+
 def overlap_copies(n_customers: int, n_fraud: int) -> int:
     """How many copies of each overlap pattern to force.
 
@@ -246,7 +273,7 @@ def _check_capacity(
             "Each account needs at least "
             f"{MIN_LEGIT_PER_ACCOUNT} legitimate transactions before specials are added."
         )
-    if n_fraud < len(TYPOLOGY_ORDER):
+    if 0 < n_fraud < len(TYPOLOGY_ORDER):
         raise GenerationError("Confirmed fraud count must cover every transactional typology.")
 
 
@@ -415,6 +442,8 @@ def _apply_coverage(
             region=behavior.home_region,
         ),
     }
+    if not fraud_accounts:
+        return
     if len(fraud_accounts) < len(COVERAGE_TYPES):
         raise GenerationError(
             "Not enough fraud accounts to plant shared legitimate transaction types."
@@ -711,6 +740,13 @@ def _force_shared_declines(drafts: list[dict[str, object]]) -> None:
     ]
     legit.sort(key=lambda draft: (int(draft["account_id"]), _as_datetime(draft["timestamp"])))
     fraud.sort(key=lambda draft: (int(draft["account_id"]), _as_datetime(draft["timestamp"])))
+    if not fraud:
+        if len(legit) < len(DECLINE_REASONS):
+            raise GenerationError("Not enough unprotected debits to assign decline reasons.")
+        for reason, draft in zip(DECLINE_REASONS, legit, strict=False):
+            draft["requested_status"] = STATUS_DECLINED
+            draft["decline_reason"] = reason
+        return
     if len(legit) < len(DECLINE_REASONS) or len(fraud) < len(DECLINE_REASONS):
         raise GenerationError(
             "Not enough unprotected debits to share decline reasons across classes."
