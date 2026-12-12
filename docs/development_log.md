@@ -1358,3 +1358,45 @@ The two warnings are the existing SQLAlchemy datetime-adapter deprecation.
 
 Recommended commit message: `Draft the launch package without posting`.
 
+## LinkedIn package canceled; Phase 6E notebook — 2026-12-12
+
+Developer canceled the LinkedIn launch package and asked for a test gate. If the gate passed, start the next phase. Phase 6E is that next phase. The Coursera notebook was not submitted.
+
+### Test gate
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+71 passed, 2 warnings in 12.82s
+
+python -m sentinel.launch --check
+Prebuilt snapshot is present. No training was started.
+```
+
+The two warnings are the existing SQLAlchemy datetime-adapter deprecation. That gate is a **GO** for Phase 6E. It does not make Phase 6C.1 a verified public deployment, and it does not revive the LinkedIn drafts.
+
+### Cancellation
+
+Phase 6D.1 tasks are CANCELED. They are not VERIFIED. `docs/portfolio/launch_package.md` says the package is canceled. The draft files remain so the cancellation is visible. They were not posted.
+
+### Phase 6E
+
+`notebooks/coursera_fraud_detection_workflow.ipynb` is derived from the portfolio notebook and the application. It loads measured artifacts and does not train. `nbclient` re-executed all 6 code cells from the repository root. Output: profile baseline, seed 42, database `sentinel.db`, 2,000 augmentation rows, random forest after augmentation, threshold 0.4394141951365077, 93 alerts, 0 cases.
+
+The assignment check and the do-not-submit instruction are in `docs/portfolio/coursera_submission.md`. The short findings report remains `docs/investigation_model_evaluation_report.md`. Of the 2,000 augmentation rows, 1,750 are confirmed and 250 suspected rows stay out of the binary matrix.
+
+After the notebook test was added:
+
+```text
+pytest -q
+72 passed, 2 warnings in 12.77s
+```
+
+### Recommendation
+
+Stop. Do not submit the notebook. Do not post the canceled LinkedIn drafts. The final release report has not been started.
+
+Recommended commit message: `Cancel the LinkedIn package and execute the Coursera notebook`.
+

@@ -59,6 +59,14 @@ Only `VERIFIED` tracker tasks count. Source existence is not proof.
 - Nothing is posted or published. The Featured URL is left blank.
 - Resume entries do not invent an employer or a job title.
 
-## Phase 6E / final
+## Phase 6E
 
-See `docs/release/master_release_plan.md` gates. Do not start these until the prior gate is approved.
+- The notebook covers exploratory analysis, the 2,000 additional labeled rows, anomaly detection and classification, visualization, and findings.
+- It states that 1,750 of those rows are confirmed and 250 suspected rows stay out of the binary matrix.
+- Executed outputs match the measured queue: seed 42, 93 alerts, validation threshold 0.4394141951365077.
+- The short findings report is the existing evaluation report.
+- The package lists the files to hand in. The agent does not submit them.
+
+## Final
+
+See `docs/release/master_release_plan.md`. Do not start the final report until the developer asks.

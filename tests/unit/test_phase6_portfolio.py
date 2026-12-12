@@ -78,6 +78,33 @@ def test_phase_6d1_launch_package_stays_unposted() -> None:
         assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
 
 
+def test_phase_6e_notebook_is_executed_and_not_submitted() -> None:
+    package = (ROOT / "docs" / "portfolio" / "coursera_submission.md").read_text(encoding="utf-8")
+    launch = (ROOT / "docs" / "portfolio" / "launch_package.md").read_text(encoding="utf-8")
+    notebook_path = ROOT / "notebooks" / "coursera_fraud_detection_workflow.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    sources = ["".join(cell.get("source", [])) for cell in notebook["cells"]]
+    joined = "\n".join(sources)
+    assert "Exploratory analysis" in joined
+    assert "2,000" in joined or "2000" in joined
+    assert "Anomaly detection and classification" in joined
+    assert "Visualization" in joined
+    assert "Findings" in joined
+    assert "was not submitted" in joined.lower() or "not submitted" in package.lower()
+    code_cells = [cell for cell in notebook["cells"] if cell.get("cell_type") == "code"]
+    assert code_cells
+    assert all(cell.get("outputs") for cell in code_cells)
+    blob = json.dumps(notebook)
+    assert "93" in blob
+    assert "100,000" in blob or "100000" in blob
+    assert "do not submit" in package.lower()
+    assert "1,750" in package or "1750" in package
+    assert "canceled" in launch.lower()
+    for text in (package, launch, joined):
+        assert "@sentinel-community.test" not in text
+        assert "555-010" not in text
+
+
 def test_evaluation_report_and_screenshots_avoid_pii() -> None:
     assert REPORT.is_file()
     report = REPORT.read_text(encoding="utf-8")

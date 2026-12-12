@@ -17,4 +17,6 @@
 | 2026-12-12 | Local testing uses `python -m sentinel.launch --local`. Do not treat it as a deploy. | Developer asked to host on this machine for testing only. Loopback plus demonstration mode. The public tunnel is not the test host. | Active |
 | 2026-12-12 | NO-GO for Phase 6D after the local-host review. | 6C.1 is not VERIFIED. The public tunnel is stopped. Demonstration copies are owner-only. Wait for explicit approval. | Superseded 2026-12-12 by explicit approval to draft 6D only |
 | 2026-12-12 | Start Phase 6D as a draft portfolio package. Do not rename, publish, post, or start 6D.1. | Developer said to start the next phase after the NO-GO. 6C.1 stays unverified. The package is documents in this repository. | Superseded for 6D.1 only by the later approval to draft the launch package |
-| 2026-12-12 | Start Phase 6D.1 as drafts. Do not post, publish, or start 6E. | Developer said to start the next phase. LinkedIn copy stays in the repository. | Active |
+| 2026-12-12 | Start Phase 6D.1 as drafts. Do not post, publish, or start 6E. | Developer said to start the next phase. LinkedIn copy stays in the repository. | Superseded. Developer canceled the LinkedIn package |
+| 2026-12-12 | Cancel Phase 6D.1. Do not post the drafts. | Developer canceled the LinkedIn launch package. Drafts remain marked CANCELED. | Active |
+| 2026-12-12 | Testing gate passed, so start Phase 6E. Do not submit to Coursera. | `ruff` clean, `pytest` 71 passed, launch check succeeded. Notebook re-executed. | Active |

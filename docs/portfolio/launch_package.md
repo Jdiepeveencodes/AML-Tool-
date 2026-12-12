@@ -1,5 +1,7 @@
 # Launch package
 
+**CANCELED.** The developer canceled the LinkedIn launch package on 2026-12-12. Do not post these drafts. Do not publish them. The files remain only so the cancellation is visible.
+
 Phase 6D.1 drafts. **Do not post. Do not publish.** Nothing in this folder was sent to LinkedIn or to a website.
 
 | Piece | File | State |

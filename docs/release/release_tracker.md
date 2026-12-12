@@ -1,6 +1,6 @@
 # Release tracker
 
-**Overall:** 6D.1 launch package drafted and not posted. 6C.1 tasks are not VERIFIED. 6E has not started. Only VERIFIED counts.
+**Overall:** LinkedIn package canceled. Phase 6E notebook executed and not submitted. 6C.1 tasks are not VERIFIED. Seven canceled 6D.1 tasks are in neither the VERIFIED nor the Remaining column. Only VERIFIED counts.
 
 Progress (task counts, not story points):
 
@@ -12,12 +12,12 @@ Progress (task counts, not story points):
 | 6C | 10 | 10 | 0 |
 | 6C.1 | 5 | 0 | 5 |
 | 6D | 10 | 10 | 0 |
-| 6D.1 | 7 | 7 | 0 |
-| 6E | 5 | 0 | 5 |
+| 6D.1 | 7 | 0 | 0 |
+| 6E | 5 | 5 | 0 |
 | Final | 1 | 0 | 1 |
-| **All** | **60** | **48** | **12** |
+| **All** | **60** | **46** | **7** |
 
-Statuses: NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · VERIFIED · FAILED · DEFERRED
+Statuses: NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · VERIFIED · FAILED · DEFERRED · CANCELED
 
 ## Release infrastructure
 
@@ -98,27 +98,29 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 | 6D-09 | Screenshot and media package | Medium | 6C1-05 | VERIFIED | `docs/portfolio/media_package.md` indexes existing stills |
 | 6D-10 | GitHub release preparation (draft only) | Medium | 6D-04 | VERIFIED | Draft in `docs/release/release_notes.md`. No GitHub Release |
 
-## Phase 6D.1 (drafted, not posted)
+## Phase 6D.1 (canceled, not posted)
+
+The developer canceled this package. The drafts stay in the repository with a cancellation banner. They are not VERIFIED and must not be posted.
 
 | ID | Description | Priority | Deps | Status | Evidence |
 |---|---|---|---|---|---|
-| 6D1-01 | Verified professional fact sheet | High | 6B-12 | VERIFIED | `docs/portfolio/fact_sheet.md` |
-| 6D1-02 | LinkedIn announcements (do not post) | Medium | 6D1-01 | VERIFIED | `docs/portfolio/linkedin_announcements.md`. Not posted |
-| 6D1-03 | LinkedIn Featured project | Medium | 6D1-02 | VERIFIED | `docs/portfolio/linkedin_featured.md`. URL left blank |
-| 6D1-04 | Resume project entries | Medium | 6D1-01 | VERIFIED | `docs/portfolio/resume_entries.md` |
-| 6D1-05 | Portfolio website content | Medium | 6D1-01 | VERIFIED | `docs/portfolio/website_content.md` |
-| 6D1-06 | Interview preparation | Medium | 6D1-01 | VERIFIED | `docs/portfolio/interview_guide.md` |
-| 6D1-07 | Launch package deliverables | Medium | 6D1-02–06 | VERIFIED | `docs/portfolio/launch_package.md` |
+| 6D1-01 | Verified professional fact sheet | High | 6B-12 | CANCELED | `docs/portfolio/fact_sheet.md` |
+| 6D1-02 | LinkedIn announcements (do not post) | Medium | 6D1-01 | CANCELED | `docs/portfolio/linkedin_announcements.md` |
+| 6D1-03 | LinkedIn Featured project | Medium | 6D1-02 | CANCELED | `docs/portfolio/linkedin_featured.md` |
+| 6D1-04 | Resume project entries | Medium | 6D1-01 | CANCELED | `docs/portfolio/resume_entries.md` |
+| 6D1-05 | Portfolio website content | Medium | 6D1-01 | CANCELED | `docs/portfolio/website_content.md` |
+| 6D1-06 | Interview preparation | Medium | 6D1-01 | CANCELED | `docs/portfolio/interview_guide.md` |
+| 6D1-07 | Launch package deliverables | Medium | 6D1-02–06 | CANCELED | `docs/portfolio/launch_package.md` |
 
-## Phase 6E (blocked on 6B.1 at minimum)
+## Phase 6E (executed, not submitted)
 
-| ID | Description | Priority | Deps | Status |
-|---|---|---|---|---|
-| 6E-01 | Assignment requirements verification | High | 6B-12 | NOT STARTED |
-| 6E-02 | Consolidated Jupyter notebook | High | 6E-01 | NOT STARTED |
-| 6E-03 | Notebook execution verification | High | 6E-02 | NOT STARTED |
-| 6E-04 | Short findings report | High | 6E-03 | NOT STARTED |
-| 6E-05 | Academic submission package (do not submit) | High | 6E-04 | NOT STARTED |
+| ID | Description | Priority | Deps | Status | Evidence |
+|---|---|---|---|---|---|
+| 6E-01 | Assignment requirements verification | High | 6B-12 | VERIFIED | `docs/portfolio/coursera_submission.md` |
+| 6E-02 | Consolidated Jupyter notebook | High | 6E-01 | VERIFIED | `notebooks/coursera_fraud_detection_workflow.ipynb` |
+| 6E-03 | Notebook execution verification | High | 6E-02 | VERIFIED | Re-executed 2026-12-12: seed 42, 2,000 augmentation rows, 93 alerts, 0 cases |
+| 6E-04 | Short findings report | High | 6E-03 | VERIFIED | `docs/investigation_model_evaluation_report.md` |
+| 6E-05 | Academic submission package (do not submit) | High | 6E-04 | VERIFIED | `docs/portfolio/coursera_submission.md`. Not submitted |
 
 ## Final
 
@@ -131,4 +133,4 @@ Acceptance for each 6B task: the named deliverable exists, numbers come from exe
 1. No durable host. Phase 6C.1 ran on a temporary HTTPS tunnel. Render was not provisioned, and that tunnel is not the release URL.
 2. The prebuilt book and model reports are gitignored (R-03). A clone alone cannot serve the demo.
 3. A full browser reload starts a new private copy, so an open case does not survive refresh.
-4. No authorization to publish the repository, rename it, or post. Phase 6D and 6D.1 are drafts. Do not start 6E.
+4. No authorization to publish the repository, rename it, post the canceled LinkedIn drafts, or submit the Coursera notebook.
