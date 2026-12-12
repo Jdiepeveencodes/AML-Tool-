@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import stat
 from pathlib import Path
 
 import pytest
@@ -65,6 +66,16 @@ def test_missing_snapshot_names_artifacts_without_a_machine_path(
     assert "sentinel.db" not in message
 
 
+def test_private_copy_is_not_readable_by_other_users(project_root: Path, tmp_path: Path) -> None:
+    settings = settings_for(project_root, tmp_path)
+    _create_book(settings.database_path)
+    private = isolate_session_database(settings, tmp_path / "sessions" / ("d" * 32))
+    directory = private.database_path.parent
+    assert _mode(directory) & 0o077 == 0
+    assert _mode(directory.parent) & 0o077 == 0
+    assert _mode(private.database_path) & 0o077 == 0
+
+
 def test_session_id_must_be_a_hex_token(tmp_path: Path) -> None:
     with pytest.raises(DashboardError):
         session_directory("../escape", root=tmp_path)
@@ -119,6 +130,10 @@ def _insert_case(path: Path) -> None:
     connection.execute("INSERT INTO cases (case_id) VALUES (1)")
     connection.commit()
     connection.close()
+
+
+def _mode(path: Path) -> int:
+    return stat.S_IMODE(path.stat().st_mode)
 
 
 def _case_count(path: Path) -> int:

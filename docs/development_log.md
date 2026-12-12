@@ -1197,3 +1197,79 @@ Developer asked to host the console on this machine for testing only. No Render 
 
 Recommended commit message: `Bind local testing to loopback with a private book copy`.
 
+## Independent review — local testing host and Phase 6C.1 — 2026-12-12
+
+Reviewed the current phase against `docs/project_specification.md`, the release acceptance criteria, and the persistent Cursor rules. Scope is the work since Phase 6C: the 6C.1 acceptance record and the local test launcher (`python -m sentinel.launch --local`). No later phase was started.
+
+### Files inspected
+
+`src/sentinel/launch.py`, `src/sentinel/demo.py`, `scripts/launch_sentinel_local.sh`, `scripts/launch_sentinel_console.bat`, `scripts/launch_sentinel_console.sh`, `dashboard/app.py` (session and money display paths), `src/sentinel/dashboard/queries.py`, `src/sentinel/dashboard/tables.py`, `tests/unit/test_demo_session.py`, the release tracker, acceptance criteria, decision log, and the hosted screenshots under `docs/screenshots/live_acceptance/`.
+
+### Checks executed
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+69 passed, 2 warnings in 13.35s
+
+python -m sentinel.launch --check
+Prebuilt snapshot is present. No training was started.
+```
+
+The two warnings are the existing SQLAlchemy datetime-adapter deprecation. Shared book `data/processed/sentinel.db`, measured this review:
+
+| Check | Result |
+|---|---|
+| Transactions | 100,000 |
+| `fraud_labels` | 99,500 legitimate, 500 confirmed fraud |
+| Label columns on `transactions` | 0 |
+| Declined rows that change the balance | 0 |
+| Posted rows whose cent movement disagrees with direction | 0 |
+| Cases | 0 |
+| Open alerts | 93 |
+| Sum of alerted `amount_cents` | 3,217,500 ($32,175.00). The open-alert sum is the same because every alert is still open |
+| `geographic_inconsistency` | 39 observable-evidence rows, 0 model-contribution rows |
+| `queue.json` | seed 42, random forest, after augmentation, threshold 0.4394141951365077, validation F1 0.94, 93 alerts, 20,000 test rows |
+| Customer emails | 5,000, all `@sentinel-community.test` |
+| Customer phones outside `555-010` | 0 |
+
+After the correction below, the loopback console was restarted. It listens on `127.0.0.1:8502` only, `SENTINEL_DEMO=1`, and the page shows Demonstration mode. The shared book still has 0 cases.
+
+### Findings
+
+| Severity | Finding | Status |
+|---|---|---|
+| Critical | None | — |
+| High | Demonstration copies under the temp directory were mode 0755/0644. The copy contains the synthetic emails and phones the console does not display. Any other local user could read them. | Corrected. The session directory, its parent, and the database file are owner-only (0700/0600). Existing copies were restricted. Test `test_private_copy_is_not_readable_by_other_users` |
+| High | An older console was still listening on port 8501 on all IPv6 addresses, without demonstration mode, so it could write the shared book. | Stopped during this review. It is not a code path of `--local` |
+| Medium | A full browser reload starts a new private copy, so an open case does not survive refresh. The session id lives in Streamlit session state | Open. Not a cross-visitor leak |
+| Medium | Alerted value sums every alert, not the open queue (R-08). Deferred at the 6B.1 gate. On this book both sums are $32,175.00 | Open, accepted earlier |
+| Medium | Phase 6C.1 has no durable public HTTPS host. The tunnel used for the earlier check is stopped. Tracker rows are not VERIFIED | Open |
+| Medium | The prebuilt book and model reports stay gitignored (R-03). A clone cannot serve the demo | Open |
+| Medium | `streamlit run` and the Windows double-click launcher still use Streamlit's default address and the shared book. `--local` is opt-in. The `.bat` behavior was left unchanged on purpose | Open |
+| Low | Display conversion `dollars_from_cents` uses a binary float. Posting and the alert sum stay integer cents, and the cent reconciliation above is 0 mismatches | Open. Not a ledger defect |
+| Low | `--local` always uses port 8502 and does not open a browser. The URL is printed | Open |
+| Low | No Streamlit AppTest (R-09) and the nbconvert advisory remain deferred from 6B.1 | Open |
+
+No placeholder feature is presented as complete. The local launcher does what it says: loopback, private copy, no training. Geography remains investigator evidence, not a model contribution. Money in the book is integer cents.
+
+### Acceptance
+
+| Criterion | Status |
+|---|---|
+| 6C hosting recommendation, portable startup, no train-on-boot, session design, clean-environment test, no unauthorized deploy | Met in Phase 6C. This review did not reopen those tasks |
+| 6C.1 public HTTPS URL without developer login | Not met as a durable host. The earlier tunnel is stopped |
+| 6C.1 investigation workflow on a host | Met on that tunnel (case SCB-000001 from alert 74). Not a durable deployment |
+| 6C.1 displayed metrics match the approved release | Met. Re-checked from `queue.json` and the shared book this review |
+| 6C.1 session isolation | Tested on the tunnel. Copies are now owner-only. Reload still starts a new copy |
+| 6C.1 no sensitive information exposed | Page text met this. The world-readable copy did not; that is corrected |
+| 6D and later | Not started |
+
+### Recommendation
+
+**NO-GO** for Phase 6D. The local test console is fit for testing on this machine at `http://127.0.0.1:8502`. Phase 6C.1 is not a verified public deployment, and the release rule counts only VERIFIED tasks. Do not start 6D, do not post, and do not push `main` until that gate is explicitly approved.
+
+Recommended commit message: `Keep demonstration copies readable only by the owner`.
+

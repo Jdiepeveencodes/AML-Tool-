@@ -15,3 +15,4 @@
 | 2026-12-12 | Demonstration mode is off unless `SENTINEL_DEMO` is set. | Local single-user launch keeps the shared book. Public hosts must opt in. | Active |
 | 2026-12-12 | Start Phase 6C.1 on a temporary HTTPS tunnel. Do not provision Render, push `main`, or start 6D. | Developer said to start the next phase. No Render account was available. The tunnel is an acceptance probe, not the durable host. | Active |
 | 2026-12-12 | Local testing uses `python -m sentinel.launch --local`. Do not treat it as a deploy. | Developer asked to host on this machine for testing only. Loopback plus demonstration mode. The public tunnel is not the test host. | Active |
+| 2026-12-12 | NO-GO for Phase 6D after the local-host review. | 6C.1 is not VERIFIED. The public tunnel is stopped. Demonstration copies are owner-only. Wait for explicit approval. | Active |

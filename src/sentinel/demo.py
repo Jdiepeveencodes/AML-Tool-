@@ -70,10 +70,11 @@ def isolate_session_database(settings: Settings, session_dir: Path) -> Settings:
             "The demonstration book is not on this host. "
             "Build it once before startup. The console does not train on startup."
         )
-    session_dir.mkdir(parents=True, exist_ok=True)
+    _owner_only_directory(session_dir)
     destination = session_dir / _SESSION_DB
     if not destination.is_file():
         _backup_sqlite(settings.database_path, destination)
+    destination.chmod(0o600)
     return replace(settings, database_path=destination)
 
 
@@ -84,6 +85,20 @@ def reset_session_database(settings: Settings, session_dir: Path) -> Settings:
         if extra.is_file():
             extra.unlink()
     return isolate_session_database(settings, session_dir)
+
+
+def _owner_only_directory(path: Path) -> None:
+    """Create a session directory that other local users cannot list or read.
+
+    The copy holds the synthetic book, including emails and phone numbers the
+    console itself does not display. The parent is restricted too, so a
+    world-writable temp directory does not leave the copy readable.
+    """
+    path.mkdir(parents=True, exist_ok=True)
+    parent = path.parent
+    if parent != path:
+        parent.chmod(0o700)
+    path.chmod(0o700)
 
 
 def _backup_sqlite(source: Path, destination: Path) -> None:
