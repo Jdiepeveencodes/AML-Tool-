@@ -17,7 +17,8 @@ This repository is an educational simulation. It is not production banking softw
 | 5 | Streamlit operations dashboard | Complete |
 | 6 | Coursera notebook and publication polish | Complete |
 | 6B | Independent release audit | Complete |
-| 6B.1 | Retrain and rebuild the queue without geography in model artifacts | Complete, awaiting approval before deployment preparation |
+| 6B.1 | Retrain and rebuild the queue without geography in model artifacts | Complete |
+| 6C | Deployment preparation and demonstration sessions | Complete, not deployed |
 
 Phase 1 writes the baseline book and the empty investigation tables. Phase 2 describes that book. Phase 3 trains and compares models on point-in-time features. Phase 4 scores the held-out test fold, writes alerts and reason codes, and provides the case workflow. Phase 5 is the Streamlit operations console. Phase 6 publishes the executed Coursera notebook, evaluation report, and aggregate screenshots. Measured results are in `docs/model_card.md` and `docs/investigation_workflow.md`. The queue does not assign dispositions.
 
@@ -119,6 +120,8 @@ streamlit run dashboard/app.py
 On Windows you can also double-click **Sentinel Operations Console** on the Desktop, or run `scripts\launch_sentinel_console.bat`. That launcher uses the project `.venv` and the shield icon in `docs/assets/sentinel.ico`.
 
 The console is an educational financial-crimes UI: executive overview, alert queue, investigation workspace, fraud analytics, and model performance. It reads measured SQLite and `reports/model` figures through `src/sentinel/dashboard`. Investigation actions call the Phase 4 workflow. It does not file SARs or restrict accounts. Emails and phone numbers are not shown.
+
+On macOS or Linux, `scripts/launch_sentinel_console.sh` starts the same console. The Windows launcher remains `scripts/launch_sentinel_console.bat`. Neither launcher trains a model. For a public-style demo, set `SENTINEL_DEMO=1` before `python -m sentinel.launch`. Each browser then gets a private copy of the prebuilt book. Deployment steps and the hosting recommendation are in `docs/release/deployment.md` and `docs/release/hosting_assessment.md`.
 
 ## Coursera notebook and portfolio materials
 

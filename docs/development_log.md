@@ -1078,3 +1078,57 @@ The portfolio notebook was executed again and the aggregate screenshots were rew
 
 Recommended commit message: `Retrain the baseline queue without geography in the model`.
 
+## Phase 6C — Deployment preparation — 2026-12-12
+
+Developer approved Phase 6C. Nothing was provisioned or deployed. `main` was not pushed.
+
+### Plan
+
+Prepare a public demonstration without hosting it: recommend a host from current official limits, keep the Windows launcher, add a portable start path, require a prebuilt snapshot, give each browser a private database copy, and record a clean-environment test.
+
+### Completed
+
+- Hosting recommendation is one Render web service at 1 CPU / 2 GB plus a 1 GB persistent disk, when deployment is authorized. Community Cloud stays $0 but deploys from Git and would boot without the gitignored book. Costs and limits are cited in `docs/release/hosting_assessment.md` from the vendor pages read on this date.
+- `python -m sentinel.launch` and `scripts/launch_sentinel_console.sh` start the console and do not train. `scripts/launch_sentinel_console.bat` still starts the local console.
+- `SENTINEL_DEMO=1` copies the baseline book once per browser session. A write in that copy left the shared book at 0 cases. Reset demonstration replaces the copy. Model reports stay read-only.
+- Open investigation now switches with the registered page object. A string path had raised `StreamlitPageNotFoundError` because the workspace page is a callable.
+- CI installs `requirements.txt` and the editable package, then lints and tests. It does not deploy.
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+67 passed, 2 warnings in 13.03s
+```
+
+A fresh virtual environment outside the repository installed the same pins and also reported 67 passed. `python -m sentinel.launch --check` found the prebuilt snapshot and did not train.
+
+Local demonstration console: banner present, 100,000 transactions, 93 open alerts, random forest, threshold 0.4394. Geography was observable evidence only. Opening a case from the queue landed on the workspace. The shared book still had 0 cases.
+
+### Acceptance (6C)
+
+| Criterion | Status |
+|---|---|
+| Hosting recommendation with cost, limits, and official-docs citations | Met |
+| Portable startup, Windows launcher preserved | Met |
+| Public demo data strategy that does not retrain on every start | Met |
+| Session isolation design documented | Met, and implemented behind `SENTINEL_DEMO` |
+| Clean-environment test recorded | Met. Not a public URL |
+| Explicit authorization before push, provision, or deploy | Met. This phase did not provision or deploy |
+
+### Still blocked
+
+- No authorization to provision or deploy. Phase 6C.1 has not started.
+- The book and model reports remain gitignored, so a clone cannot serve the demo until the snapshot is copied onto a persistent disk.
+- Session isolation has not been tested from a public URL.
+- The nbconvert advisory, alerted-value KPI, and Streamlit AppTest gap stay deferred.
+
+### Recommendation
+
+**GO** to Phase 6C.1 only after an explicit authorization to provision and deploy. Do not deploy from this phase.
+
+Recommended commit message: `Prepare a private demonstration session without deploying`.
+

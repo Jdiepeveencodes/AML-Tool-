@@ -31,6 +31,9 @@ def test_console_keeps_five_pages_and_no_placeholders() -> None:
     for title in PAGE_TITLES:
         assert title in source
     assert "st.navigation" in source
+    assert 'st.switch_page("investigations")' not in source
+    assert "st.switch_page(investigation)" in source
+    assert "_pending_alert_id" in source
     assert "Workspace" in source
     assert "Intelligence" in source
     assert "toolbarMode" in config

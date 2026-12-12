@@ -7,12 +7,13 @@ figures and collects investigator input.
 
 from __future__ import annotations
 
+import uuid
 from datetime import date, datetime
 
 import pandas as pd
 import streamlit as st
 
-from sentinel.config import load_settings
+from sentinel.config import Settings, load_settings
 from sentinel.dashboard.actions import (
     add_case_note,
     link_case_alert,
@@ -59,6 +60,13 @@ from sentinel.data.constants import (
     SCORE_CLASSIFIER,
     SCORE_OPERATIONAL,
 )
+from sentinel.demo import (
+    demo_mode_enabled,
+    isolate_session_database,
+    require_public_snapshot,
+    reset_session_database,
+    session_directory,
+)
 from sentinel.exceptions import DashboardError
 from sentinel.investigations.workflow import DISPOSITIONS, TRANSITIONS
 
@@ -88,7 +96,11 @@ def main() -> None:
     )
     _inject_style()
     _render_brand()
-    settings, actor = _render_shell_controls()
+    try:
+        settings, actor = _render_shell_controls()
+    except DashboardError as exc:
+        st.error(str(exc), title="Console could not load this page")
+        return
     st.caption(
         "Educational simulation · measured figures only · "
         "no SAR filing or account restriction"
@@ -99,8 +111,10 @@ def main() -> None:
             "The alert link is not a valid identifier.",
             title="Invalid alert link",
         )
-    pages = _navigation_pages()
+    pages, investigation = _navigation_pages()
     page = st.navigation(pages, position="sidebar")
+    if st.session_state.pop("_go_investigations", False):
+        st.switch_page(investigation)
     st.session_state["console_page"] = page.title
     pending_case = st.session_state.pop("_pending_alert_id", None)
     if pending_case is not None:
@@ -117,10 +131,21 @@ def main() -> None:
         st.error(str(exc), title="Console could not load this page")
 
 
-def _navigation_pages() -> dict[str, list[object]]:
-    """Return the five live console pages, grouped for the sidebar."""
+def _navigation_pages() -> tuple[dict[str, list[object]], object]:
+    """Return the five live console pages and the investigation page object."""
     open_investigation = "_pending_alert_id" in st.session_state
-    return {
+    investigation = st.Page(
+        _page_investigations,
+        title="Investigation workspace",
+        icon=":material/policy:",
+        default=open_investigation,
+        url_path="investigations",
+        help=(
+            "Review a case: linked alert, evidence, history, "
+            "notes, lifecycle actions, and audit history."
+        ),
+    )
+    pages = {
         "Workspace": [
             st.Page(
                 _page_overview,
@@ -143,17 +168,7 @@ def _navigation_pages() -> dict[str, list[object]]:
                     "a case for investigation."
                 ),
             ),
-            st.Page(
-                _page_investigations,
-                title="Investigation workspace",
-                icon=":material/policy:",
-                default=open_investigation,
-                url_path="investigations",
-                help=(
-                    "Review a case: linked alert, evidence, history, "
-                    "notes, lifecycle actions, and audit history."
-                ),
-            ),
+            investigation,
         ],
         "Intelligence": [
             st.Page(
@@ -178,6 +193,7 @@ def _navigation_pages() -> dict[str, list[object]]:
             ),
         ],
     }
+    return pages, investigation
 
 
 def _page_overview() -> None:
@@ -205,10 +221,25 @@ def _page_model() -> None:
     _render_model(settings)
 
 
-def _current_context() -> tuple[object, str]:
-    profile = str(st.session_state.get("profile", "baseline"))
+def _current_context() -> tuple[Settings, str]:
     actor = str(st.session_state.get("investigator_id", "investigator-demo"))
-    return load_settings(profile=profile), actor
+    return _load_console_settings(), actor
+
+
+def _load_console_settings() -> Settings:
+    """Load the shared book, or a private copy when demonstration mode is on."""
+    demo = demo_mode_enabled()
+    profile = "baseline" if demo else str(st.session_state.get("profile", "baseline"))
+    settings = load_settings(profile=profile)
+    if not demo:
+        return settings
+    require_public_snapshot(settings)
+    if "demo_session_id" not in st.session_state:
+        st.session_state["demo_session_id"] = uuid.uuid4().hex
+    directory = session_directory(str(st.session_state["demo_session_id"]))
+    if st.session_state.pop("_demo_reset", False):
+        return reset_session_database(settings, directory)
+    return isolate_session_database(settings, directory)
 
 
 def _render_brand() -> None:
@@ -223,14 +254,32 @@ def _render_shell_controls():
         st.session_state["investigator_id"] = "investigator-demo"
     if "profile" not in st.session_state:
         st.session_state["profile"] = "baseline"
+    demo = demo_mode_enabled()
     with st.sidebar:
         st.caption("Financial crime intelligence")
-        profile = st.selectbox("Profile", options=["baseline", "test"], key="profile")
-        settings = load_settings(profile=profile)
+        if demo:
+            st.session_state["profile"] = "baseline"
+            profile = "baseline"
+            if st.button("Reset demonstration"):
+                st.session_state["_demo_reset"] = True
+                st.rerun()
+        else:
+            profile = st.selectbox("Profile", options=["baseline", "test"], key="profile")
+        settings = _load_console_settings()
         actor = st.text_input("Investigator id", key="investigator_id", max_chars=80)
         st.badge("Educational simulation", color="blue")
+        if demo:
+            st.badge("Private session", color="green")
         st.caption(f"{profile} · {settings.database_path.name}")
         st.caption("Synthetic book. Not production banking software.")
+    if demo:
+        st.info(
+            "This browser has a private copy of the synthetic book. "
+            "Other visitors cannot see cases you open. "
+            "Reset demonstration restores that copy. "
+            "The simulation does not file a SAR or restrict an account.",
+            title="Demonstration mode",
+        )
     return settings, actor
 
 
@@ -244,6 +293,7 @@ def _consume_open_alert_link() -> None:
         st.session_state["_alert_link_error"] = True
         return
     st.session_state["_pending_alert_id"] = alert_id
+    st.session_state["_go_investigations"] = True
 
 
 def _render_overview(settings, actor: str) -> None:
@@ -970,14 +1020,18 @@ def _confirm_transition_dialog(
 
 
 def _queue_investigation() -> None:
-    """Switch to the workspace on the next run. Safe as a widget callback."""
+    """Open the workspace on the next run. Safe as a widget callback.
+
+    The investigation page is a callable, so the rerun switches with the
+    page object after ``st.navigation`` registers it.
+    """
     open_ids = [int(item) for item in st.session_state.get("_queue_open_ids", [])]
     if not open_ids:
         st.session_state["flash_error"] = "No open alerts match the current filters."
         return
     alert_id = coerce_id_choice(open_ids, st.session_state.get("queue_open_id"))
     st.session_state["_pending_alert_id"] = alert_id
-    st.switch_page("investigations")
+    st.session_state["_go_investigations"] = True
 
 
 def _bind_case_from_alert(settings, actor: str, alert_id: int) -> None:

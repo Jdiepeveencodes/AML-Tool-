@@ -10,4 +10,6 @@
 | 2026-12-12 | Start 6B.1 remediation. Do not start 6C, deploy, or push a public release. | Developer moved to the next phase after the 6B gate and signed in so the repository could be updated. | Active |
 | 2026-12-12 | Keep `reports/**` gitignored, including `reports/release_validation/`. | REL-006. Measured summaries belong in `docs/`. Model binaries, the SQLite book, and local audit JSON stay uncommitted. | Active |
 | 2026-12-12 | Defer medium findings: alerted-value KPI (R-08), no Streamlit AppTest (R-09), and the nbconvert advisory. | 6B.1 fixes critical and high code defects. These were not accepted as 6B.1 code changes. | Active |
-| 2026-12-12 | Leave shared-SQLite hosting (R-02) and gitignored deploy artifacts (R-03) open for 6C. Do not host. | Explicit risk acceptance for the 6B.1 gate. They remain high deployment blockers. | Active |
+| 2026-12-12 | Leave shared-SQLite hosting (R-02) and gitignored deploy artifacts (R-03) open for 6C. Do not host. | Explicit risk acceptance for the 6B.1 gate. They remain high deployment blockers. | Superseded for R-02 by the 6C session copy. R-03 stays open |
+| 2026-12-12 | Start Phase 6C preparation. Do not provision, deploy, or push `main`. | Developer approved the next phase after 6B.1. | Active |
+| 2026-12-12 | Demonstration mode is off unless `SENTINEL_DEMO` is set. | Local single-user launch keeps the shared book. Public hosts must opt in. | Active |
