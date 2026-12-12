@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
-from sentinel.data.dataset_manifest import DatasetManifest
+from sentinel.data.dataset_manifest import DatasetManifest, read_manifest
+from sentinel.data.generation_config import PURPOSE_INDEPENDENT_HOLDOUT, PURPOSE_LOCKED_TEST
 from sentinel.exceptions import ConfigError
+
+LOCKED_PURPOSES = frozenset({PURPOSE_LOCKED_TEST, PURPOSE_INDEPENDENT_HOLDOUT})
 
 STATUS_GENERATING = "GENERATING"
 STATUS_VALIDATING = "VALIDATING"
@@ -34,15 +38,20 @@ class DatasetRegistry:
     def get(self, dataset_id: str) -> dict[str, object] | None:
         return self._entries().get(dataset_id)
 
+    def entries(self) -> dict[str, dict[str, object]]:
+        return self._entries()
+
     def record(self, manifest: DatasetManifest) -> None:
         """Insert or replace an entry. Validated entries stay immutable."""
         if manifest.status not in STATUSES:
             raise ConfigError(f"Unknown dataset status '{manifest.status}'.")
         entries = self._entries()
         current = entries.get(manifest.dataset_id)
-        if current and current.get("status") == STATUS_VALIDATED:
+        protected = {STATUS_VALIDATED, STATUS_ARCHIVED}
+        if current and current.get("status") in protected:
+            dataset_status = current.get("status")
             raise ConfigError(
-                f"Dataset {manifest.dataset_id} is validated and cannot be overwritten. "
+                f"Dataset {manifest.dataset_id} is {dataset_status} and cannot be overwritten. "
                 "A different configuration creates a new dataset id."
             )
         entries[manifest.dataset_id] = {
@@ -55,6 +64,25 @@ class DatasetRegistry:
             "generator_version": manifest.generator_version,
             "schema_version": manifest.schema_version,
         }
+        self._write(entries)
+
+    def archive(self, dataset_id: str) -> None:
+        """Mark a validated dataset archived. Locked evaluation sets stay as they are."""
+        entries = self._entries()
+        current = entries.get(dataset_id)
+        if current is None or current.get("status") != STATUS_VALIDATED:
+            raise ConfigError("Only a validated dataset can be archived.")
+        manifest_path = self.root / dataset_id / "manifest.json"
+        if not manifest_path.is_file():
+            raise ConfigError("Validated dataset is missing its manifest.")
+        manifest = read_manifest(manifest_path)
+        if manifest.purpose in LOCKED_PURPOSES:
+            raise ConfigError(
+                "Locked evaluation datasets cannot be archived, deleted, or used for training."
+            )
+        replace(manifest, status=STATUS_ARCHIVED).write(manifest_path)
+        current["status"] = STATUS_ARCHIVED
+        entries[dataset_id] = current
         self._write(entries)
 
     def _entries(self) -> dict[str, dict[str, object]]:

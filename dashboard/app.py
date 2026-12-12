@@ -132,7 +132,7 @@ def main() -> None:
 
 
 def _navigation_pages() -> tuple[dict[str, list[object]], object]:
-    """Return the five live console pages and the investigation page object."""
+    """Return the operations pages, the laboratory, and the investigation page."""
     open_investigation = "_pending_alert_id" in st.session_state
     investigation = st.Page(
         _page_investigations,
@@ -192,6 +192,25 @@ def _navigation_pages() -> tuple[dict[str, list[object]], object]:
                 ),
             ),
         ],
+        "Research & Development": [
+            st.Page(
+                _page_lab,
+                title="Synthetic Data Laboratory",
+                icon=":material/science:",
+                url_path="synthetic-data-lab",
+                help=(
+                    "Configure a synthetic research book, preview exact counts, "
+                    "and generate only when you choose to."
+                ),
+            ),
+            st.Page(
+                _page_registry,
+                title="Dataset Registry",
+                icon=":material/table:",
+                url_path="dataset-registry",
+                help="Search laboratory datasets, inspect manifests, and export files.",
+            ),
+        ],
     }
     return pages, investigation
 
@@ -219,6 +238,18 @@ def _page_analytics() -> None:
 def _page_model() -> None:
     settings, _actor = _current_context()
     _render_model(settings)
+
+
+def _page_lab() -> None:
+    from lab_pages import render_lab_page
+
+    render_lab_page()
+
+
+def _page_registry() -> None:
+    from lab_pages import render_registry_page
+
+    render_registry_page()
 
 
 def _current_context() -> tuple[Settings, str]:

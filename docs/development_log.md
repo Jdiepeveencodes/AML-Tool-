@@ -1414,3 +1414,21 @@ pytest -q
 
 The two warnings are the existing SQLAlchemy datetime-adapter deprecation. Nine of the tests are new lab checks. The previous 72 tests still pass.
 
+## Synthetic data laboratory dashboard
+
+The Research & Development group adds Synthetic Data Laboratory and Dataset Registry. Training Experiments is not linked because that page does not exist. Sliders update a projected allocation from the existing deterministic allocator. Generate is a separate button. A demonstration session can generate at most 2,000 transactions and 500 customers. Output stays in session research storage. The operations book, investigations, and trained models are not replaced, and the laboratory does not retrain a model.
+
+Unusual legitimate prevalence, missing optional data, and drift severity are visible. A non-zero missing or drift value blocks generation because this generator does not apply those controls. Unusual legitimate activity stays with the overlap patterns, so the preview does not invent a count for it. Cancel during a running generation is not available. A laboratory dataset is not activated on the operations console.
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+94 passed, 2 warnings in 15.73s
+```
+
+The same two SQLAlchemy warnings remain. Thirteen of the tests are new laboratory checks. The previous 81 tests still pass.
+
+A local demonstration session at `127.0.0.1:8502` generated a 2,000-transaction book in 0.977 seconds. Measured counts were 1,970 legitimate, 10 confirmed fraud, and 20 suspicious-only, with zero primary-key, foreign-key, duplicate, and balance errors. The operations book stayed `sentinel.db`.
+

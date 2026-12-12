@@ -39,6 +39,8 @@ PAGE_TITLES = (
     "Investigation workspace",
     "Fraud analytics",
     "Model performance",
+    "Synthetic Data Laboratory",
+    "Dataset Registry",
 )
 
 PLACEHOLDER_PAGES = (

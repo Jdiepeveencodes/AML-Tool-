@@ -17,6 +17,8 @@ build/
 data/raw/**
 data/synthetic/**
 data/processed/**
+data/lab/**
+data/lab-sessions/**
 !data/raw/.gitkeep
 !data/synthetic/.gitkeep
 !data/processed/.gitkeep
