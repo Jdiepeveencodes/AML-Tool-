@@ -1,0 +1,22 @@
+---
+description: Release phases 6B–6E require the tracker and approval gates
+alwaysApply: true
+---
+
+# Release management
+
+`docs/release/master_release_plan.md` is the release-management source for Phases 6B–6E. Product requirements stay in `docs/project_specification.md`. Consult the master plan, `docs/release/release_tracker.md`, and `docs/release/acceptance_criteria.md` before any release-related work.
+
+Phases: 6B independent validation, 6B.1 remediation, 6C deployment prep, 6C.1 live acceptance, 6D GitHub portfolio, 6D.1 LinkedIn package, 6E Coursera submission, then final completion. There is no Phase 7.
+
+- Do not start a later release phase until the developer approves that gate.
+- Do not push, deploy, provision paid hosting, publish LinkedIn posts, or submit Coursera work unless asked.
+- Only `VERIFIED` tracker tasks count as complete. Do not treat source existence as proof.
+- Do not fabricate metrics, dataset counts, test results, or investigation outcomes.
+- 6B is audit-only: no substantive remediation until 6B.1 is approved.
+
+```python
+# BAD: skip the tracker and start hosting
+# GOOD
+status = tracker["6B-12"]  # must be VERIFIED before a 6C recommendation
+```

@@ -1,0 +1,135 @@
+# Release tracker
+
+**Overall:** 6B audit complete, awaiting developer gate. Later phases NOT STARTED. Only VERIFIED counts.
+
+Progress (task counts, not story points):
+
+| Phase | Total | VERIFIED | Remaining |
+|---|---:|---:|---:|
+| Release infra | 6 | 5 | 1 |
+| 6B | 12 | 12 | 0 |
+| 6B.1 | 4 | 0 | 4 |
+| 6C | 10 | 0 | 10 |
+| 6C.1 | 5 | 0 | 5 |
+| 6D | 10 | 0 | 10 |
+| 6D.1 | 7 | 0 | 7 |
+| 6E | 5 | 0 | 5 |
+| Final | 1 | 0 | 1 |
+| **All** | **60** | **17** | **43** |
+
+Statuses: NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · VERIFIED · FAILED · DEFERRED
+
+## Release infrastructure
+
+| ID | Phase | Description | Priority | Deps | Status | Evidence |
+|---|---|---|---|---|---|---|
+| REL-001 | Infra | Save master plan | High | — | VERIFIED | `docs/release/master_release_plan.md` |
+| REL-002 | Infra | Cursor rule 08 | High | REL-001 | VERIFIED | `.cursor/rules/08-release-management.mdc` |
+| REL-003 | Infra | Tracker + criteria + risk + decisions | High | REL-001 | VERIFIED | `docs/release/` |
+| REL-004 | Infra | Decompose all 6B–6E tasks | High | REL-003 | VERIFIED | this file |
+| REL-005 | Infra | Identify publication blockers | High | REL-003 | VERIFIED | `risk_register.md` |
+| REL-006 | Infra | Gitignore vs `reports/release_validation/` | Medium | REL-003 | DEFERRED | 6B.1 decision |
+
+## Phase 6B
+
+| ID | Description | Priority | Deps | Status | Evidence |
+|---|---|---|---|---|---|
+| 6B-01 | Repository baseline and 6A verification | High | REL-004 | VERIFIED | `docs/release_validation.md` |
+| 6B-02 | Architecture inventory vs spec | High | 6B-01 | VERIFIED | `docs/release_validation.md` |
+| 6B-03 | Capability matrix | High | 6B-02 | VERIFIED | `capability_matrix.csv` |
+| 6B-04 | Dataset validation + fingerprints | High | 6B-01 | VERIFIED | `dataset_validation.json` |
+| 6B-05 | ML validation | High | 6B-04 | VERIFIED | `model_validation.json` |
+| 6B-06 | Operational model metrics | High | 6B-05 | VERIFIED | `operational_model_metrics.csv` |
+| 6B-07 | Isolated investigation walkthrough | High | 6B-03 | VERIFIED | `investigation_walkthrough.md` |
+| 6B-08 | Automated tests, lint, dependency scan | High | 6B-01 | VERIFIED | `test_results.md` |
+| 6B-09 | UI/UX regression | Medium | 6B-03 | VERIFIED | `ui_ux_regression.md` |
+| 6B-10 | Security and privacy | High | 6B-01 | VERIFIED | `security_review.md` |
+| 6B-11 | Performance baseline | Medium | 6B-03 | VERIFIED | `performance_baseline.md` |
+| 6B-12 | Audit deliverables + gate recommendation | High | 6B-01–11 | VERIFIED | `docs/release_validation.md`; awaiting developer gate |
+
+Acceptance for each 6B task: the named deliverable exists, numbers come from executed commands or SQL, and status is not PARTIAL counted as VERIFIED.
+
+## Phase 6B.1 (blocked on 6B gate)
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| 6B1-01 | Remediation planning from findings | High | 6B-12 | NOT STARTED |
+| 6B1-02 | Corrective implementation | High | 6B1-01 | NOT STARTED |
+| 6B1-03 | Regression testing | High | 6B1-02 | NOT STARTED |
+| 6B1-04 | Release candidate package | High | 6B1-03 | NOT STARTED |
+
+## Phase 6C (blocked on 6B.1)
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| 6C-01 | Hosting architecture assessment | High | 6B1-04 | NOT STARTED |
+| 6C-02 | Environment portability | High | 6C-01 | NOT STARTED |
+| 6C-03 | Dependency management | High | 6C-02 | NOT STARTED |
+| 6C-04 | Public demonstration data strategy | High | 6C-01 | NOT STARTED |
+| 6C-05 | Public session isolation | High | 6C-04 | NOT STARTED |
+| 6C-06 | Demonstration mode | Medium | 6C-05 | NOT STARTED |
+| 6C-07 | Deployment configuration | High | 6C-01 | NOT STARTED |
+| 6C-08 | Continuous integration | Medium | 6C-03 | NOT STARTED |
+| 6C-09 | Clean-environment deployment test | High | 6C-02–07 | NOT STARTED |
+| 6C-10 | Deployment documentation | Medium | 6C-09 | NOT STARTED |
+
+## Phase 6C.1 (blocked on 6C deploy authorization)
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| 6C1-01 | Public access | High | 6C-10 | NOT STARTED |
+| 6C1-02 | Functional smoke | High | 6C1-01 | NOT STARTED |
+| 6C1-03 | Session isolation testing | High | 6C1-01 | NOT STARTED |
+| 6C1-04 | Reliability (no unauthorized load test) | Medium | 6C1-01 | NOT STARTED |
+| 6C1-05 | Public release evidence | High | 6C1-02 | NOT STARTED |
+
+## Phase 6D (blocked on 6C.1)
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| 6D-01 | Repository identity / name availability | High | 6C1-05 | NOT STARTED |
+| 6D-02 | Repository description | Medium | 6D-01 | NOT STARTED |
+| 6D-03 | Repository hygiene | High | 6B-10 | NOT STARTED |
+| 6D-04 | Professional README | High | 6B-12 | NOT STARTED |
+| 6D-05 | Architecture documentation | Medium | 6B-02 | NOT STARTED |
+| 6D-06 | Verified model card | High | 6B-05 | NOT STARTED |
+| 6D-07 | Financial crime case studies | High | 6B-07 | NOT STARTED |
+| 6D-08 | Guided portfolio demonstration | Medium | 6B-07 | NOT STARTED |
+| 6D-09 | Screenshot and media package | Medium | 6C1-05 | NOT STARTED |
+| 6D-10 | GitHub release preparation (draft only) | Medium | 6D-04 | NOT STARTED |
+
+## Phase 6D.1 (blocked on 6D)
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| 6D1-01 | Verified professional fact sheet | High | 6B-12 | NOT STARTED |
+| 6D1-02 | LinkedIn announcements (do not post) | Medium | 6D1-01 | NOT STARTED |
+| 6D1-03 | LinkedIn Featured project | Medium | 6D1-02 | NOT STARTED |
+| 6D1-04 | Resume project entries | Medium | 6D1-01 | NOT STARTED |
+| 6D1-05 | Portfolio website content | Medium | 6D1-01 | NOT STARTED |
+| 6D1-06 | Interview preparation | Medium | 6D1-01 | NOT STARTED |
+| 6D1-07 | Launch package deliverables | Medium | 6D1-02–06 | NOT STARTED |
+
+## Phase 6E (blocked on 6B.1 at minimum)
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| 6E-01 | Assignment requirements verification | High | 6B-12 | NOT STARTED |
+| 6E-02 | Consolidated Jupyter notebook | High | 6E-01 | NOT STARTED |
+| 6E-03 | Notebook execution verification | High | 6E-02 | NOT STARTED |
+| 6E-04 | Short findings report | High | 6E-03 | NOT STARTED |
+| 6E-05 | Academic submission package (do not submit) | High | 6E-04 | NOT STARTED |
+
+## Final
+
+| ID | Description | Priority | Deps | Status |
+|---|---|---|---|---|
+| REL-FIN | Final release completion report | High | 6D-10, 6D1-07, 6E-05, 6C1-05 | NOT STARTED |
+
+## Publication blockers (current)
+
+1. 6B audit not yet VERIFIED.
+2. Shared SQLite is unsafe for public multi-visitor use (R-02).
+3. Gitignored models/DB/reports block a naive GitHub-to-host deploy (R-03).
+4. Geography-as-model-contribution in stored queue (R-01).
+5. No authorization to push, deploy, or post.

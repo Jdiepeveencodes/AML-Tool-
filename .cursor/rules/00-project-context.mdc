@@ -14,7 +14,7 @@ Priorities, in order: portfolio quality, realistic investigation workflows, tech
 - Do not use real customer information, proprietary bank rules, confidential employer information, or live bank integrations.
 - Do not store secrets, API keys, or live bank credentials.
 - Do not add operational instructions for committing fraud or bypassing real bank controls.
-- Do not start a later phase until the developer explicitly approves it in the conversation. Phase 6 (portfolio publication) is approved. There is no Phase 7.
+- Do not start a later phase until the developer explicitly approves it in the conversation. Phase 6 (portfolio publication) is approved. Release phases 6B–6E are defined in `docs/release/master_release_plan.md` and require that plan’s gates. There is no Phase 7.
 
 ```python
 # BAD

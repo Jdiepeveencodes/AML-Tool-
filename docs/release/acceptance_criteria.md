@@ -1,0 +1,47 @@
+# Release acceptance criteria
+
+Only `VERIFIED` tracker tasks count. Source existence is not proof.
+
+## Phase 6B (this gate)
+
+- Repository baseline recorded (branch, commit, working tree, Python, dependencies, artifacts).
+- Phase 6A status independently classified.
+- Architecture inventory compared to `docs/project_specification.md`.
+- Capability matrix covers every 6B.03 item with an allowed status.
+- Dataset statistics independently calculated from the evaluated book.
+- Stored model metrics independently checked (arithmetic and, where run, scored pipelines).
+- Isolated investigation walkthrough executed against a copy, not the live book.
+- Automated tests, lint, and a dependency security attempt recorded with real commands.
+- Security, UI, and performance findings classified CRITICAL / HIGH / MEDIUM / LOW.
+- Audit deliverables written. No substantive remediation in 6B.
+- Release recommendation is GO, CONDITIONAL GO, or NO-GO.
+
+## Phase 6B.1
+
+- No unresolved CRITICAL findings.
+- No unresolved HIGH findings without explicit risk acceptance.
+- Core investigation workflows re-verified.
+- Dataset integrity and model metrics re-checked where affected.
+- Security findings rechecked.
+- Release candidate version recommended.
+
+## Phase 6C
+
+- Hosting recommendation with cost, limits, and official-docs citations.
+- Portable startup (Windows launcher preserved).
+- Public demo data strategy that does not retrain on every start.
+- Session isolation design documented.
+- Clean-environment test recorded.
+- Explicit authorization before push, provision, or deploy.
+
+## Phase 6C.1
+
+- Public URL loads over HTTPS without developer login.
+- Core investigation workflow works on the host.
+- Displayed metrics match the approved local release.
+- Session isolation tested or marked NOT TESTED.
+- No sensitive information exposed.
+
+## Phase 6D / 6D.1 / 6E / final
+
+See `docs/release/master_release_plan.md` gates. Do not start these until the prior gate is approved.

@@ -948,3 +948,78 @@ Limitations: Streamlit default focus rings may still fall below non-text contras
 
 Recommended commit message: `Polish console contrast, empty states, and the hiring-manager demo path`.
 
+## Stage 6A.5 independent review — 2026-12-08
+
+Independent review of Stage 6A.5 (validation and polish) against `docs/project_specification.md` §§11–12, 14–15, 17–18, persistent Cursor rules, and the 6A.5 acceptance list in `docs/ui_ux_audit.md` §10. There is no later 6A stage. Did not start a seventh phase. Did not regenerate the Phase 4 queue.
+
+Files inspected (this stage and its tests): `dashboard/app.py` (empty states, titled errors, skip-to-content kept as Streamlit chrome, `_inject_style`), `.streamlit/config.toml`, `src/sentinel/dashboard/theme.py` (`primary`, `on_primary`, `contrast_ratio`), `src/sentinel/dashboard/tables.py` (`TOKEN_COLUMNS`, weekday/cents formatting), `src/sentinel/dashboard/charts.py` (channel-bar labels, `_lookup` NaN, `COLUMN_LABELS` y-axis), `src/sentinel/dashboard/queries.py` (path-free `DashboardError` copy), `tests/unit/test_dashboard_theme.py`, `tests/unit/test_dashboard_tables.py`, `tests/unit/test_dashboard_charts.py`, `tests/integration/test_dashboard.py`, `docs/demo_walkthrough.md`, `docs/screenshots/README.md`, and live after stills in `docs/screenshots/ui_audit/after/`.
+
+### Findings corrected in this review
+
+None. No Critical or in-scope High defects. 6A.5 production behavior matches the acceptance list.
+
+### Unresolved findings (not corrected; outside 6A.5 or below High)
+
+| Severity | Finding |
+|---|---|
+| High | Stored `alert_reasons` still list `geographic_inconsistency` as `model_contribution`. Spec and ethics rules treat geography as observable evidence only. Visible on the workspace Evidence tab and in after screenshot `03-investigation-workspace.png`. Stale Phase 4 queue artifact; regenerating the queue is a data step, not 6A.5 UI work. |
+| Medium | Queue filter option labels remain snake_case tokens (`ach_cre…`); tables are humanized. Streamlit metric values truncate queue model/stage (`logistic regressi…`) so the full token is not readable without hovering. |
+| Medium | `test_alert_volume` is not in `COLUMN_LABELS`, so that chart y-axis still falls back to `humanize_token` (`test alert volume`). `test_f1` is labeled `Test F1`. |
+| Medium | Source tests lock four empty-state titles and `docs/demo_walkthrough.md` existence, but not `title="No matching alerts"` and not a path-free `DashboardError` assertion. |
+| Medium | `OverviewSnapshot` still carries unused label fields. Alerted value still sums every alerted transaction. |
+| Medium | No Streamlit AppTest of widget interaction. Keyboard coverage is labeled native controls, confirm dialogs, and Streamlit skip-to-content; focus rings were not CSS-patched. |
+| Low | After-screenshot README lists five files; `02b`, `03b`, and `04b` stills are also in `after/`. Selected-alert preview still prints raw `channel`. `critical` on `surface` is 3.89 (chart line, not body text). |
+
+No Critical defects. White-on-`#0369A1` is 5.93 and meets AA; white-on-accent `#38BDF8` remains 2.14 and is not used for button labels. Token text pairs used for copy (text, muted, accent-as-link, white-on-primary) are ≥ 4.5 on background, surface, and sidebar. Ledger amounts stay integer cents; dollar conversion is display-only. Overview daily SQL does not join `fraud_labels`. Analytics remains the labeled ground-truth surface. Model figures still come from `metrics.json`. After stills omit notes/audit so note text is not committed. Demo walkthrough forbids SAR filing, account restriction, and operational ground truth. No emails, phones, or names on the after stills.
+
+### Acceptance criteria (6A.5)
+
+| Criterion | Status |
+|---|---|
+| Contrast re-check | Met (token tests; darker primary for buttons; live stills use `#0369A1`) |
+| Keyboard pass | Met (native labeled controls, skip-to-content, confirm dialog; no focus-ring CSS patch) |
+| Empty states and error copy | Met |
+| Before/after screenshots | Met (after folder; notes/audit not recaptured) |
+| `docs/demo_walkthrough.md` | Met (8-step path; no SAR / restriction / operational `fraud_labels`) |
+| Regression ruff + pytest | Met |
+| No publish/deploy/push | Met |
+
+### Tests (this review; no production changes)
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+61 passed, 2 warnings in 9.90s
+```
+
+Reproducibility: contrast helpers are deterministic. Table/chart unit tests do not depend on the book. The integration test still rebuilds the seeded test book (500 transactions, 24 confirmed, 16 suspected).
+
+### Recommendation
+
+**GO** to close Stage 6A. There is no later 6A stage and no Phase 7. Remaining High item is queue regeneration for geography-as-model-contribution, not a 6A.5 presentation defect. Do not publish, deploy, or push unless asked.
+
+Recommended commit message: `Polish console contrast, empty states, and the hiring-manager demo path`.
+
+## Phase 6B — Independent validation — 2026-12-08
+
+Developer supplied the 6B–6E master release plan and instructed: inspect, save the plan, create release management, begin 6B only, stop at the 6B gate. No remediation, no retrain, no deploy, no push.
+
+Audit evidence: `docs/release_validation.md` and `reports/release_validation/`. Process files: `docs/release/`, `.cursor/rules/08-release-management.mdc`.
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q --tb=no
+61 passed, 2 warnings in 12.23s
+
+python scripts/audit_phase6b.py
+exit 0
+```
+
+Recommendation: **CONDITIONAL GO** for 6B.1. High: stored models still include `geographic_inconsistency`; public hosting lacks session isolation. No Critical findings.
+
+Recommended commit message: `Add Phase 6B release audit and release-management tracker`.
+

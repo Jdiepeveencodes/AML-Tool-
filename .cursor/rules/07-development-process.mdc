@@ -7,7 +7,7 @@ alwaysApply: true
 
 Specification sections 17 and 18 control phases and the agent protocol.
 
-Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 6 is approved. There is no later phase.
+Phases: 1 synthetic banking environment, 2 exploratory analysis, 3 machine learning, 4 investigation engine, 5 dashboard, 6 portfolio publication. Phase 6 is approved. Release phases 6B–6E follow `docs/release/master_release_plan.md` and its approval gates. There is no Phase 7.
 
 At the start of an approved phase, inspect the repository, review the specification and these rules, identify blockers, present a short plan, and define acceptance criteria.
 
