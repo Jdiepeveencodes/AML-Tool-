@@ -23,6 +23,9 @@ This repository is an educational simulation. It is not production banking softw
 | 6C | Deployment preparation and demonstration sessions | Complete, not deployed |
 | 6C.1 | Live HTTPS acceptance | Checked on a temporary URL. Durable host not provisioned |
 | 6D | GitHub portfolio package | Drafted in this repository. Not published |
+| 6D.1 | LinkedIn and launch package | Drafted. Not posted |
+
+The launch drafts are in [docs/portfolio/launch_package.md](docs/portfolio/launch_package.md). They are not posted.
 
 Portfolio documents, all from the measured book: [architecture](docs/architecture.md), [model card](docs/model_card.md), [case studies](docs/portfolio/case_studies.md), [demo script](docs/portfolio/demo_script.md), and [repository identity](docs/portfolio/repository_identity.md). The proposed public name `sentinel-financial-crime-intelligence` has not been applied.
 

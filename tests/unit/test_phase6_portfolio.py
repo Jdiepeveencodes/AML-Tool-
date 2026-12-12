@@ -55,6 +55,29 @@ def test_phase_6d_portfolio_docs_use_measured_figures_and_omit_contacts() -> Non
         assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
 
 
+def test_phase_6d1_launch_package_stays_unposted() -> None:
+    folder = ROOT / "docs" / "portfolio"
+    fact = (folder / "fact_sheet.md").read_text(encoding="utf-8")
+    posts = (folder / "linkedin_announcements.md").read_text(encoding="utf-8")
+    featured = (folder / "linkedin_featured.md").read_text(encoding="utf-8")
+    resume = (folder / "resume_entries.md").read_text(encoding="utf-8")
+    site = (folder / "website_content.md").read_text(encoding="utf-8")
+    interview = (folder / "interview_guide.md").read_text(encoding="utf-8")
+    package = (folder / "launch_package.md").read_text(encoding="utf-8")
+    assert "100,000" in fact
+    assert "0.94" in fact
+    assert "93" in fact
+    assert "not a production" in fact.lower()
+    assert "do not post" in posts.lower()
+    assert "do not post" in package.lower()
+    assert "trycloudflare" not in posts.lower()
+    assert "leave blank" in featured.lower()
+    for text in (fact, posts, featured, resume, site, interview, package):
+        assert "555-010" not in text
+        assert "@sentinel-community.test" not in text
+        assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
+
+
 def test_evaluation_report_and_screenshots_avoid_pii() -> None:
     assert REPORT.is_file()
     report = REPORT.read_text(encoding="utf-8")

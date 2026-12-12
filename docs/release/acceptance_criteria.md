@@ -51,6 +51,14 @@ Only `VERIFIED` tracker tasks count. Source existence is not proof.
 - Case studies omit names, emails, and phone numbers, and do not assign a ground-truth label to a single alert.
 - Release notes include a draft GitHub release. No GitHub Release is created.
 
-## Phase 6D.1 / 6E / final
+## Phase 6D.1
+
+- Fact sheet cites the measured book and queue, and states that the figures are not live-bank performance.
+- LinkedIn announcements, Featured copy, resume bullets, website copy, and an interview guide exist as drafts.
+- No draft contains a public demo URL, a customer email, or a phone number.
+- Nothing is posted or published. The Featured URL is left blank.
+- Resume entries do not invent an employer or a job title.
+
+## Phase 6E / final
 
 See `docs/release/master_release_plan.md` gates. Do not start these until the prior gate is approved.

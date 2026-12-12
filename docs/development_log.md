@@ -1316,3 +1316,45 @@ The two warnings are the existing SQLAlchemy datetime-adapter deprecation. The p
 
 Recommended commit message: `Draft the portfolio package without publishing`.
 
+## Phase 6D.1 — Launch package drafts — 2026-12-12
+
+Developer said to start the next phase. That approval covers drafts only. Nothing was posted to LinkedIn, no site was published, the repository was not renamed, and Phase 6E was not started.
+
+### What this phase produced
+
+- `docs/portfolio/fact_sheet.md`. Seed 42, 100,000 transactions, 500 confirmed fraud, random forest after augmentation, validation F1 0.94, threshold 0.4394141951365077, 93 test alerts, test F1 0.911917, confusion 88 / 5 / 12 / 19,895. States that this is not a production AML system.
+- `docs/portfolio/linkedin_announcements.md`. Three drafts. Each file says do not post. No public URL.
+- `docs/portfolio/linkedin_featured.md`. Featured fields. URL left blank.
+- `docs/portfolio/resume_entries.md`. Project bullets only. No employer or job title added.
+- `docs/portfolio/website_content.md`. Page copy for a later site. Local demo only.
+- `docs/portfolio/interview_guide.md`. Talking points tied to the measured queue, including geography, cents, the threshold fold, and alerted value.
+- `docs/portfolio/launch_package.md`. Index of the drafts.
+
+### Tests
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+71 passed, 2 warnings in 13.10s
+```
+
+The two warnings are the existing SQLAlchemy datetime-adapter deprecation.
+
+### Acceptance
+
+| Criterion | Status |
+|---|---|
+| Fact sheet uses measured figures and states the limitation | Met |
+| Announcements, Featured copy, resume bullets, website copy, interview guide | Met, as drafts |
+| No public demo URL, customer email, or phone number | Met |
+| Nothing posted. Featured URL blank | Met |
+| Resume does not invent an employer | Met |
+
+### Recommendation
+
+**GO** to Phase 6E only after explicit approval. Do not submit the Coursera notebook. Do not post the LinkedIn drafts.
+
+Recommended commit message: `Draft the launch package without posting`.
+
