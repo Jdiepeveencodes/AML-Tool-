@@ -1478,3 +1478,7 @@ A local demonstration at `127.0.0.1:8502`, about 4:10 PM Pacific, generated the 
 
 The generator still does not inject missing values, drift, or a custom channel mix. A stress or drift book can be scored with the frozen model and the frozen threshold. That score does not refit the model. Cancel is available before training starts. The fit itself is synchronous, so there is no mid-run cancel. Isolation Forest scores remain anomaly scores. Logistic regression and random forest scores remain uncalibrated classifier scores.
 
+## Public repository
+
+The developer asked to publish this git entry for a LinkedIn portfolio post. The repository visibility change is recorded after the push. The canceled Phase 6D.1 drafts stay canceled. The new post is not one of those drafts, and it was not sent to LinkedIn from this environment.
+

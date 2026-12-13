@@ -20,3 +20,4 @@
 | 2026-12-12 | Start Phase 6D.1 as drafts. Do not post, publish, or start 6E. | Developer said to start the next phase. LinkedIn copy stays in the repository. | Superseded. Developer canceled the LinkedIn package |
 | 2026-12-12 | Cancel Phase 6D.1. Do not post the drafts. | Developer canceled the LinkedIn launch package. Drafts remain marked CANCELED. | Active |
 | 2026-12-12 | Testing gate passed, so start Phase 6E. Do not submit to Coursera. | `ruff` clean, `pytest` 71 passed, launch check succeeded. Notebook re-executed. | Active |
+| 2026-12-12 | Make the GitHub repository public. Write a new LinkedIn post. Do not revive the canceled 6D.1 drafts. | Developer asked to publish this git entry as a portfolio piece. | Active |

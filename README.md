@@ -22,11 +22,11 @@ This repository is an educational simulation. It is not production banking softw
 | 6B.1 | Retrain and rebuild the queue without geography in model artifacts | Complete |
 | 6C | Deployment preparation and demonstration sessions | Complete, not deployed |
 | 6C.1 | Live HTTPS acceptance | Checked on a temporary URL. Durable host not provisioned |
-| 6D | GitHub portfolio package | Drafted in this repository. Not published |
-| 6D.1 | LinkedIn and launch package | Canceled. Not posted |
+| 6D | GitHub portfolio package | Public. Developer authorized publication |
+| 6D.1 | LinkedIn and launch package | Earlier drafts stay canceled. A new post is for the developer to publish |
 | 6E | Coursera notebook package | Executed. Not submitted |
 
-The launch drafts are in [docs/portfolio/launch_package.md](docs/portfolio/launch_package.md). They are not posted.
+The launch drafts are in [docs/portfolio/launch_package.md](docs/portfolio/launch_package.md). They are not posted. The developer later made this repository public and asked for a new LinkedIn post. That post does not revive the canceled drafts.
 
 Portfolio documents, all from the measured book: [architecture](docs/architecture.md), [model card](docs/model_card.md), [case studies](docs/portfolio/case_studies.md), [demo script](docs/portfolio/demo_script.md), and [repository identity](docs/portfolio/repository_identity.md). The proposed public name `sentinel-financial-crime-intelligence` has not been applied.
 
