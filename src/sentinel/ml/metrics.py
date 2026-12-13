@@ -65,16 +65,29 @@ def evaluate_scores(
     precision = _ratio(true_positive, true_positive + false_positive)
     recall = _ratio(true_positive, true_positive + false_negative)
     positive_count = int(y.sum())
+    alert_volume = int(predictions.sum())
+    roc_auc = _roc_auc(y, ranked)
+    undefined: list[str] = []
+    if positive_count == 0:
+        undefined.append(
+            "Recall is not a measured detection rate: this population has no confirmed fraud."
+        )
+    if roc_auc is None:
+        undefined.append(
+            "ROC-AUC is undefined when the population has one class or the scores do not vary."
+        )
     return {
         "rows": int(len(y)),
         "positives": positive_count,
+        "prevalence": _ratio(positive_count, len(y)),
         "accuracy": _ratio(true_positive + true_negative, len(y)),
         "precision": precision,
         "recall": recall,
         "f1": _f1(precision, recall),
-        "roc_auc": _roc_auc(y, ranked),
+        "roc_auc": roc_auc,
         "average_precision": _average_precision(y, ranked),
         "false_positive_rate": _ratio(false_positive, false_positive + true_negative),
+        "false_negative_rate": _ratio(false_negative, false_negative + true_positive),
         "confusion_matrix": {
             "true_negative": true_negative,
             "false_positive": false_positive,
@@ -82,9 +95,29 @@ def evaluate_scores(
             "true_positive": true_positive,
         },
         "precision_at_k": _precision_at_k(y, ranked, ids, positive_count),
-        "alert_volume": int(predictions.sum()),
+        "recall_at_k": _recall_at_k(y, ranked, ids, positive_count),
+        "alert_volume": alert_volume,
+        "alerts_per_thousand": _ratio(alert_volume * 1000, len(y)),
         "confirmed_fraud_value_cents": int(amounts[predictions & (y == 1)].sum()),
+        "missed_fraud_value_cents": int(amounts[~predictions & (y == 1)].sum()),
+        "flagged_value_cents": int(amounts[predictions].sum()),
+        "undefined_metrics": undefined,
     }
+
+
+def _recall_at_k(
+    labels: np.ndarray,
+    scores: np.ndarray,
+    transaction_ids: np.ndarray,
+    k: int,
+) -> dict[str, object] | None:
+    ranked = _precision_at_k(labels, scores, transaction_ids, k)
+    if ranked is None:
+        return None
+    positives = int(labels.sum())
+    hits = int(ranked["hits"])
+    recall = None if positives == 0 else _ratio(hits, positives)
+    return {"k": int(ranked["k"]), "hits": hits, "recall": recall}
 
 
 def _precision_at_k(

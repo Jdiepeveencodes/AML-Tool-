@@ -1432,3 +1432,49 @@ The same two SQLAlchemy warnings remain. Thirteen of the tests are new laborator
 
 A local demonstration session at `127.0.0.1:8502` generated a 2,000-transaction book in 0.977 seconds. Measured counts were 1,970 legitimate, 10 confirmed fraud, and 20 suspicious-only, with zero primary-key, foreign-key, duplicate, and balance errors. The operations book stayed `sentinel.db`.
 
+## Training experiments
+
+Training Experiments is now a Research & Development page. It trains only after Validate configuration and Start training. Moving a slider does not fit a model. A completed experiment is stored under the laboratory session. It is not copied to `reports/model`. The published metrics file was last written at 8:42 AM Pacific and was not updated by these runs.
+
+Only a validated baseline book can be selected. Locked, stress, drift, demonstration, and augmentation-purpose datasets stay out of training. The stratified split remains the Coursera design: 80% development and 20% test, with validation equal to 25% of development. Chronological and customer-group splits are separate and are not forced to the same fraud rate. Suspicious-only rows are excluded from the binary matrix. A target prevalence below the current training share is rejected. Records are not removed and labels are not changed. Resampling is not available. Additional confirmed rows, when requested, are a prefix of the verified 1,750-row training-only pool. Incidents are not copied past that pool.
+
+For 1,000 eligible training rows and 5 confirmed fraud rows, a 2% target requires 16 additional confirmed rows. The resulting share is 21/1,016, which rounds to 0.020669.
+
+There is no generative investigation assistant. Governance for leakage, approval, rollback, and unsupported uses is in `docs/synthetic_data_lab/experiment_governance.md`. Approval and rollback change the experiment registry only.
+
+```text
+ruff check src tests dashboard
+All checks passed!
+
+pytest -q
+109 passed, 2 warnings in 16.18s
+```
+
+The same two SQLAlchemy datetime-adapter warnings remain. Fifteen of the tests are new. The previous 94 tests still pass.
+
+The automated logistic regression run used the 500-transaction test profile, seed 42, no added rows, class weight none, and the stratified split. Final test scoring was authorized once. It is not the published 100,000-transaction baseline and it is not a recommended operating point.
+
+- Binary rows 484. Suspicious-only rows excluded: 16.
+- Training rows 290. Training prevalence 0.048276.
+- Validation rows 97, with 5 confirmed fraud. Prevalence 0.051546.
+- Accuracy 0.989691. Precision 1.0. Recall 0.8. F1 0.888889.
+- ROC-AUC 0.995652. Average precision 0.942857.
+- False positive rate 0. False negative rate 0.2. Alerts 4. Alerts per 1,000 transactions 41.237113.
+- Confusion matrix: 92 true negatives, 0 false positives, 1 false negative, 4 true positives.
+- Confirmed transaction value identified 99,000 cents. Missed 6,000 cents. Flagged value 99,000 cents.
+- Threshold 0.14046594029331383, selected on validation. Training 0.103 seconds. Artifact 5,681 bytes.
+- Authorized test: 97 rows, prevalence 0.051546, precision 0.428571, recall 0.6, F1 0.5. Confusion matrix: 88 true negatives, 4 false positives, 2 false negatives, 3 true positives.
+
+A local demonstration at `127.0.0.1:8502`, about 4:10 PM Pacific, generated the same 2,000-transaction baseline used by the laboratory (`ade1889ab39b29dbd102aef7d87870ef`) and trained logistic regression with no added rows. Experiment `6ee7bfab55f40053` completed in 0.17 seconds. The validation fold has only 2 confirmed rows, so the rates are unstable. The authorized test result was scored once and is not a reason to keep tuning.
+
+- Training rows 1,188, including 6 confirmed fraud. Prevalence 0.005051. Suspicious-only rows excluded: 20.
+- Validation and test each have 396 rows and 2 confirmed fraud. Prevalence 0.005051.
+- Validation: accuracy 0.909091, precision 0.027778, recall 0.5, F1 0.052632, ROC-AUC 0.541878, average precision 0.016938, false positive rate 0.088832, false negative rate 0.5, alerts 36, alerts per 1,000 transactions 90.909091.
+- Validation confusion matrix: 359 true negatives, 35 false positives, 1 false negative, 1 true positive.
+- Confirmed value identified 1,600 cents. Missed 4,000 cents. Flagged transaction value 5,021,822 cents. Flagged value is not a realized loss or a recovered amount.
+- Threshold 0.005832780755938149, selected on validation.
+- Authorized test: accuracy 0.931818, precision 0.037037, recall 0.5, F1 0.068965, ROC-AUC 0.964467, alerts 27, alerts per 1,000 transactions 68.181818.
+- A 0.10% target was rejected because the training prevalence is already 0.005051. No rows were removed.
+
+The generator still does not inject missing values, drift, or a custom channel mix. A stress or drift book can be scored with the frozen model and the frozen threshold. That score does not refit the model. Cancel is available before training starts. The fit itself is synchronous, so there is no mid-run cancel. Isolation Forest scores remain anomaly scores. Logistic regression and random forest scores remain uncalibrated classifier scores.
+

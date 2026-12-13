@@ -210,6 +210,16 @@ def _navigation_pages() -> tuple[dict[str, list[object]], object]:
                 url_path="dataset-registry",
                 help="Search laboratory datasets, inspect manifests, and export files.",
             ),
+            st.Page(
+                _page_experiments,
+                title="Training Experiments",
+                icon=":material/model_training:",
+                url_path="training-experiments",
+                help=(
+                    "Configure a training experiment and start it only when you choose to. "
+                    "The published operations model is not replaced."
+                ),
+            ),
         ],
     }
     return pages, investigation
@@ -250,6 +260,12 @@ def _page_registry() -> None:
     from lab_pages import render_registry_page
 
     render_registry_page()
+
+
+def _page_experiments() -> None:
+    from experiment_pages import render_experiment_page
+
+    render_experiment_page()
 
 
 def _current_context() -> tuple[Settings, str]:

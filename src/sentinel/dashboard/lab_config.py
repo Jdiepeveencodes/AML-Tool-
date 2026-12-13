@@ -436,12 +436,8 @@ def validation_outcome(validation_ok: bool, warnings: tuple[str, ...] | list[str
 
 
 def training_eligible(purpose: str, status: str, outcome: str) -> bool:
-    """Locked and failed datasets stay out of any future training action."""
-    if purpose in {PURPOSE_TRAINING_AUGMENTATION}:
-        return False
-    from sentinel.data.dataset_registry import LOCKED_PURPOSES
-
-    if purpose in LOCKED_PURPOSES:
+    """Only a validated baseline book can be selected for an experiment."""
+    if purpose != "BASELINE":
         return False
     return status == "VALIDATED" and outcome in {"PASS", "PASS WITH WARNINGS"}
 

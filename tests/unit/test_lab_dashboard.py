@@ -259,6 +259,9 @@ def test_registry_archive_protects_locked_and_archived_rows(tmp_path: Path) -> N
     with pytest.raises(ConfigError, match="Locked"):
         registry.archive("locked-id")
     assert training_eligible("LOCKED_TEST", STATUS_VALIDATED, "PASS") is False
+    assert training_eligible("STRESS_TEST", STATUS_VALIDATED, "PASS") is False
+    assert training_eligible("DRIFT_TEST", STATUS_VALIDATED, "PASS") is False
+    assert training_eligible("TRAINING_AUGMENTATION", STATUS_VALIDATED, "PASS") is False
     assert training_eligible("BASELINE", STATUS_VALIDATED, "FAIL") is False
     assert training_eligible("BASELINE", STATUS_VALIDATED, "PASS WITH WARNINGS") is True
     sample = _manifest("sample-id", "BASELINE")
@@ -317,11 +320,11 @@ def test_export_path_and_registry_filter() -> None:
     assert list(rejected["dataset_id"]) == ["def"]
 
 
-def test_navigation_adds_the_laboratory_without_a_dead_training_link() -> None:
+def test_navigation_includes_the_laboratory_and_training_experiments() -> None:
     source = Path("dashboard/app.py").read_text(encoding="utf-8")
     assert "Research & Development" in source
     assert "Synthetic Data Laboratory" in source
     assert "Dataset Registry" in source
-    assert "Training Experiments" not in source
+    assert "Training Experiments" in source
     assert "Executive overview" in source
     assert stage_label(preview_ok=True, can_generate=False, status=None).endswith("PREVIEW.")

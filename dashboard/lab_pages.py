@@ -571,7 +571,7 @@ def _render_measured_result() -> None:
     )
     _render_charts(measured)
     _export_row(directory, manifest.dataset_id)
-    _experiment_action(manifest.purpose, manifest.status, outcome)
+    _experiment_action(manifest.dataset_id, manifest.purpose, manifest.status, outcome)
     _archive_action(manifest.dataset_id, manifest.purpose, manifest.status)
 
 
@@ -601,17 +601,20 @@ def _render_charts(measured: object) -> None:
     st.dataframe(measured.missingness, hide_index=True, width="stretch")
 
 
-def _experiment_action(purpose: str, status: str, outcome: str) -> None:
-    if st.button("Select for a research experiment"):
+def _experiment_action(dataset_id: str, purpose: str, status: str, outcome: str) -> None:
+    if st.button("Select for a research experiment", key=f"experiment-{dataset_id}"):
         if training_eligible(purpose, status, outcome):
-            st.info(
-                "No training experiment page is connected. "
-                "This dataset was not sent to training and the published models were not retrained."
+            st.session_state["experiment_dataset_id"] = dataset_id
+            st.success(
+                "This baseline dataset is selected on Training Experiments. "
+                "Training starts only when you use that page. "
+                "The published operations model was not changed."
             )
         else:
             st.warning(
                 "This dataset is not eligible for training. "
-                "Locked evaluation datasets and failed validation stay out of training."
+                "Only a validated baseline book can be selected. "
+                "Locked, stress, drift, and failed datasets stay out of training."
             )
 
 
@@ -750,7 +753,7 @@ def _render_dataset_detail(lab_root: Path, dataset_id: str) -> None:
     with columns[1]:
         _archive_action(dataset_id, manifest.purpose, manifest.status)
     with columns[2]:
-        _experiment_action(manifest.purpose, manifest.status, outcome)
+        _experiment_action(manifest.dataset_id, manifest.purpose, manifest.status, outcome)
     if (directory / "sentinel.db").is_file():
         _export_row(directory, dataset_id)
         measured = measured_dataset(directory)

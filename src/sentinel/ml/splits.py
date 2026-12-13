@@ -87,3 +87,67 @@ def chronological_partition(transactions: pd.DataFrame, labels: np.ndarray) -> P
         validation_ids=tuple(ids[validation_start:test_start]),
         test_ids=tuple(ids[test_start:]),
     )
+
+
+def customer_group_partition(
+    transaction_ids: np.ndarray,
+    labels: np.ndarray,
+    customer_ids: np.ndarray,
+    seed: int,
+) -> Partition:
+    """Hold out whole customers for a new-customer question.
+
+    Twenty percent of customers, and every one of their rows, are the test
+    holdout. Twenty-five percent of the remaining customers are validation.
+    This is not the stratified 60/20/20 design.
+    """
+    ids = np.asarray(transaction_ids)
+    y = np.asarray(labels)
+    customers = np.asarray(customer_ids)
+    if not (len(ids) == len(y) == len(customers)):
+        raise TrainingError("Customer-group arrays have different lengths.")
+    ordered = np.array(sorted({int(value) for value in customers}))
+    if len(ordered) < 5:
+        raise TrainingError("A customer-group holdout needs at least five customers.")
+    rng = np.random.default_rng(seed)
+    rng.shuffle(ordered)
+    test_count = max(1, int(round(len(ordered) * 0.20)))
+    rest = len(ordered) - test_count
+    validation_count = max(1, int(round(rest * 0.25)))
+    if validation_count >= rest:
+        validation_count = rest - 1
+    test_customers = set(ordered[:test_count].tolist())
+    validation_customers = set(ordered[test_count : test_count + validation_count].tolist())
+    train_customers = set(ordered[test_count + validation_count :].tolist())
+    train: list[int] = []
+    validation: list[int] = []
+    test: list[int] = []
+    for transaction_id, customer_id in zip(ids.tolist(), customers.tolist(), strict=True):
+        customer = int(customer_id)
+        identifier = int(transaction_id)
+        if customer in test_customers:
+            test.append(identifier)
+        elif customer in validation_customers:
+            validation.append(identifier)
+        elif customer in train_customers:
+            train.append(identifier)
+    if not train or not validation or not test:
+        raise TrainingError("Customer-group partition left a fold empty.")
+    return Partition(
+        name="customer_group",
+        train_ids=tuple(train),
+        validation_ids=tuple(validation),
+        test_ids=tuple(test),
+    )
+
+
+def assert_isolated(partition: Partition, extra_ids: tuple[int, ...] = ()) -> None:
+    """Reject an id that appears in more than one fold or in augmentation."""
+    if partition.overlap_count() != 0:
+        raise TrainingError(f"{partition.name} folds share transaction ids.")
+    folds = set(partition.train_ids) | set(partition.validation_ids) | set(partition.test_ids)
+    extra = set(extra_ids)
+    if len(extra) != len(extra_ids):
+        raise TrainingError("Augmentation repeats an incident id.")
+    if extra & folds:
+        raise TrainingError("Augmentation ids collide with baseline incidents.")

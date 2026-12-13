@@ -41,6 +41,7 @@ PAGE_TITLES = (
     "Model performance",
     "Synthetic Data Laboratory",
     "Dataset Registry",
+    "Training Experiments",
 )
 
 PLACEHOLDER_PAGES = (
