@@ -23,8 +23,6 @@ This repository is an educational simulation. It is not production banking softw
 | 6C | Deployment preparation and demonstration sessions | Complete, not deployed |
 | 6C.1 | Live HTTPS acceptance | Checked on a temporary URL. Durable host not provisioned |
 | 6D | GitHub portfolio package | Public. Developer authorized publication |
-| 6D.1 | LinkedIn and launch package | Earlier drafts stay canceled. A new post is for the developer to publish |
-| 6E | Coursera notebook package | Executed. Not submitted |
 
 The launch drafts are in [docs/portfolio/launch_package.md](docs/portfolio/launch_package.md). They are not posted. The developer later made this repository public and asked for a new LinkedIn post. That post does not revive the canceled drafts.
 
